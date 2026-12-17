@@ -32,7 +32,7 @@ r=await panelCall({type:'CEZ_DRAFT',tabId:1,text:'teste'});assert.ok(broadcast.s
 r=await call({type:'CEZ_DRAFT',tabId:1,text:'teste'},tabs[1]);assert.equal(r.ok,false);
 r=await panelCall({type:'CEZ_DRAFT',tabId:99,text:'teste'});assert.equal(r.ok,false);
 console.log('PASS: session status, panel draft routing, rejection from web tabs and unknown session');
-r=await call({type:'CEZ_CLEAR'});assert.equal(r.snapshot.alert,null);const codex={id:3,url:'https://chatgpt.com/codex/tasks/task_test',windowId:3};
+r=await call({type:'CEZ_CLEAR'});assert.equal(r.snapshot.alert,null);const codex={id:3,url:'https://chatgpt.com/local/test?hostId=local',windowId:3};
 tabs.push(codex);
 const report={type:'CEZ_CODEX',active:true,state:'working',events:[]};
 assert.equal((await call(report,{...codex,url:'https://chatgpt.com/c/normal'})).ok,false);

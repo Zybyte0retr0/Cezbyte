@@ -29,4 +29,17 @@ with sync_playwright() as w:
     p.evaluate("document.querySelector('button').remove()")
     assert status('Completed')['events']==[]
     print('PASS Codex DOM states, no chat or code-block triggers, cancellation')
+    p.evaluate("""()=>{
+      history.pushState({},'', '/local/test?hostId=local');
+      document.querySelector('main').innerHTML='<div data-message-author-role="assistant"><span>Comando executado</span></div>';
+    }""")
+    p.wait_for_timeout(700)
+    assert not p.evaluate('reports.at(-1).active')
+    p.evaluate("""document.querySelector('main div').insertAdjacentHTML('beforeend','<span>Comando executado</span>')""")
+    p.wait_for_function("reports.at(-1).state==='working'",timeout=2500)
+    p.evaluate("""document.body.insertAdjacentHTML('beforeend','<button aria-label="Parar de gerar"></button>')""")
+    p.wait_for_timeout(600)
+    p.evaluate("""document.querySelector('button').remove();document.querySelector('main').insertAdjacentHTML('beforeend','<div role=status>Completed</div>')""")
+    p.wait_for_function("reports.at(-1).events[0]?.kind==='success'",timeout=2500)
+    print('PASS local route, historical commands ignored, new command activates working, completion')
     b.close()
