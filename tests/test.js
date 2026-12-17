@@ -75,6 +75,18 @@ r=await call(claudeReport,{id:4,url:'https://claude.ai/chat/other'});
 assert.equal(r.snapshot.duo,null);
 const stale=vm.runInContext("snapshot({tabs:{a:{active:true,state:'working',at:Date.now(),url:'https://claude.ai/'},b:{active:true,state:'working',at:Date.now()-181000,url:'https://chatgpt.com/codex/tasks/old'}},alerts:[]})",b);
 assert.equal(stale.duo,null);
+const readSession=chrome.storage.session.get;
+let reads=0;
+chrome.storage.session.get=key=>{reads++;return readSession(key)};
+const burst=await Promise.all(Array.from({length:8},()=>call({type:'CEZ_GET'})));
+assert.equal(reads,1);
+assert.ok(burst.every(result=>result.snapshot.duo===null));
+const [beforeReport,,afterReport]=await Promise.all([
+  call({type:'CEZ_GET'}),call(report,codex),call({type:'CEZ_GET'})
+]);
+assert.equal(beforeReport.snapshot.duo,null);
+assert.equal(afterReport.snapshot.duo.codex.state,'working');
+console.log('PASS: simultaneous tab reads share one lookup without skipping intervening reports');
 console.log('PASS: distinct providers, mixed states, expiry, single-provider fallback and alert retention');
 console.log('PASS: shared reaction, time ordering, wake and activity priority');
 console.log('PASS: cross-tab broadcasts, error priority, notification deduplication, focus, success, non-Claude report rejection, clear');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,5 +1,18 @@
-(()=>{
+(function mount(){
  if(window.top!==window||document.getElementById('cezbyte-extension-root'))return;
+ // At document_start the parser may not have created the body yet.
+ if(!document.body&&document.readyState==='loading'){
+   const observer=new MutationObserver(ready);
+   function ready(){
+     if(!document.body&&document.readyState==='loading')return;
+     observer.disconnect();
+     document.removeEventListener('DOMContentLoaded',ready);
+     mount();
+   }
+   observer.observe(document,{childList:true,subtree:true});
+   document.addEventListener('DOMContentLoaded',ready);
+   return;
+ }
  const claude=location.protocol==='https:'&&(location.hostname==='claude.ai'||location.hostname.endsWith('.claude.ai')), runtime=chrome.runtime;
  const call=(msg)=>runtime.sendMessage(msg).catch(()=>null);
  let cfg={enabled:true,otherSites:true,notifications:true,size:132,reduceMotion:false},snap={state:'idle',alert:null,alerts:[]},route=location.href, lastState='idle', baseline=new WeakMap(), targets=new Map(), initial=true, seenErrors=new Set(), failedRun=false, cancelled=false, busySince=0, quietSince=0, sentActive=false, sentMode='idle',lastReport=0, sentSubagents=null, sequence=0, queued=false, lastInput=Date.now(),wakeUntil=0,orbit=null;
@@ -304,30 +317,48 @@
  function focusTarget(msg){if(msg.kind!=='error'){toast('Atividade concluída.');return {located:false};}const entry=targets.get(msg.target);let el=entry?.el;if(!el?.isConnected&&entry){el=CezDetect.classify(document,location.pathname.startsWith('/code')).errors.find(x=>x.key===entry.key)?.el;}if(!el){toast('Não encontrei mais o aviso nesta página.');return {located:false};}el.scrollIntoView({behavior:cfg.reduceMotion?'instant':'smooth',block:'center'});setTimeout(()=>{if(!el.isConnected)return;orbit={el,start:null,from:pet.getBoundingClientRect()};$('highlight').hidden=false;panel.hidden=true;toast('Erro localizado pelo Cezbyte.');},450);return {located:true};}
  runtime.onMessage.addListener((m,s,reply)=>{if(s.id!==runtime.id||s.tab)return;if(m.type==='CEZ_PET_SYNC'){syncPet(m.pet);reply({ok:true});}else if(m.type==='CEZ_SNAPSHOT'){snap=m.snapshot;updateUI();reply({ok:true});}else if(m.type==='CEZ_FOCUS'){reply(claude?focusTarget(m):{located:false});}else if(m.type==='CEZ_DRAFT_TEXT'){reply(claude&&m.url===location.href?CezDetect.draft(document,m.text):{ok:false,message:'Sessão diferente.'});}});
  chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;for(const k of Object.keys(cfg))if(changes[k])cfg[k]=changes[k].newValue;if(changes.position){pos=changes.position.newValue||null;viewport=changes.positionViewport?.newValue||null;}for(const key of miniKeys){if(changes[key]){const node=miniNodes[miniKeys.indexOf(key)];if(!node?.gesture)miniPositions[key]=changes[key].newValue;}}if(changes.enabled?.newValue){initial=true;busySince=quietSince=0;lastReport=0;sentSubagents=null;seenErrors.clear();}apply();});
- let currentLoad=0;
- async function restore(){
+ // Local preferences are enough to draw. A busy worker must not block the
+ // first frame or clear the previous one when the tab becomes visible again.
+ let currentLoad=0,requestId=0;
+ async function restoreLocal(){
    const id=++currentLoad;
-   const [local,result]=await Promise.all([
-     chrome.storage.local.get(['position','positionViewport',...miniKeys]),call({type:'CEZ_GET'})
-   ]);
+   const local=await chrome.storage.local.get([...Object.keys(cfg),'position','positionViewport',...miniKeys]);
    if(id!==currentLoad)return;
+   for(const key of Object.keys(cfg))if(key in local)cfg[key]=local[key];
    if(!drag){pos=local.position||null;viewport=local.positionViewport||null;}
    for(const key of miniKeys)if(!miniNodes[miniKeys.indexOf(key)]?.gesture)miniPositions[key]=local[key];
-   if(result?.settings){cfg=result.settings;snap=result.snapshot;syncPet(result.pet);}
    apply();
    updateUI();
    host.style.visibility='visible';
  }
- restore();
+ async function refreshActivity(){
+   if(document.hidden)return;
+   const id=++requestId,previous=snap;
+   const result=await call({type:'CEZ_GET'});
+   if(id!==requestId||!result?.snapshot)return;
+   // A newer broadcast can arrive before a pending read resolves.
+   if(snap===previous)snap=result.snapshot;
+   syncPet(result.pet);
+   updateUI();
+ }
+ restoreLocal();
+ refreshActivity();
  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden){unfocus();host.style.visibility='hidden';}
-   else restore();
+   if(document.hidden)unfocus();
+   else refreshActivity();
  });
- window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
+ window.addEventListener('pageshow',e=>{
+   if(e.persisted){restoreLocal();refreshActivity();}
+ });
  async function scan(){queued=false;if(!claude||!cfg.enabled)return;const now=Date.now();if(route!==location.href){route=location.href;baseline=new WeakMap();seenErrors.clear();failedRun=false;targets.clear();initial=true;busySince=quietSince=0;sentActive=false;sentMode='idle';lastReport=0;sentSubagents=null;}
  const r=CezDetect.classify(document,location.pathname.startsWith('/code'));const connection=CezDetect.connection(document,location.pathname);const subagents=connection==='login'?null:CezSubagents.scan(document);if(connection==='login'){r.active=false;busySince=quietSince=0;r.errors=[];}if(connection!=='login'&&now-limitScanAt>=4000){limitScanAt=now;const limits=CezLimits.scan(document,now);const signature=limits.map(x=>x.kind+'|'+x.key).join(';');if(limits.length&&signature!==lastLimitSignature){const res=await call({type:'CEZ_LIMIT_REPORT',limits});if(res?.snapshot){snap=res.snapshot;updateUI();lastLimitSignature=signature;}}else if(!limits.length)lastLimitSignature='';}const events=[];const currentErrors=new Set(r.errors.map(e=>e.key));if(r.active&&!busySince){failedRun=false;cancelled=false;}for(const e of r.errors){baseline.set(e.el,e.key);if(!initial&&!seenErrors.has(e.key)){failedRun=true;const id=uid();targets.set(id,e);if(targets.size>100)targets.delete(targets.keys().next().value);events.push({kind:'error',target:id});}seenErrors.add(e.key);}seenErrors=currentErrors;
  if(r.active){if(!busySince)busySince=now;quietSince=0;}else if(busySince){if(!quietSince)quietSince=now;if(now-quietSince>=4000){if(quietSince-busySince>=900&&!failedRun&&!cancelled)events.push({kind:'success',target:uid()});busySince=0;quietSince=0;}}
  const active=!!busySince,mode=active?(r.active?r.state:sentMode==='idle'?'thinking':sentMode):'idle';const wasInitial=initial;initial=false;if(wasInitial||events.length||active!==sentActive||mode!==sentMode||connection!==lastConnection||subagents!==sentSubagents||now-lastReport>30000){sentActive=active;sentMode=mode;lastReport=now;lastConnection=connection;sentSubagents=subagents;const res=await call({type:'CEZ_REPORT',active,state:mode,connection,subagents,events});if(res?.snapshot){snap=res.snapshot;updateUI();}}}
- setInterval(()=>{if(!document.hidden)call({type:'CEZ_GET'}).then(r=>{if(r?.snapshot){snap=r.snapshot;syncPet(r.pet);updateUI();}})},10000);if(location.origin==='https://chatgpt.com')setInterval(()=>{if(route!==location.href){route=location.href;apply();updateUI()}},1000);
- if(claude){document.addEventListener('click',e=>{const b=e.target.closest?.('button,[role=button]');if(b&&busySince&&/^(stop|interrupt|cancel|parar|interromper|cancelar)(?:\b|$)/i.test(b.getAttribute('aria-label')||b.getAttribute('title')||b.textContent||''))cancelled=true;},true);const schedule=()=>{if(!queued){queued=true;setTimeout(scan,350)}};new MutationObserver(m=>{if(m.some(x=>x.target!==host&&!host.contains(x.target)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','aria-live','aria-busy','data-status','data-state','data-is-streaming','data-streaming','data-testid','data-tool-status','disabled','hidden','class']});setInterval(schedule,1800);document.addEventListener('visibilitychange',schedule);schedule();}
+ setInterval(refreshActivity,10000);
+ if(location.origin==='https://chatgpt.com')setInterval(()=>{if(route!==location.href){route=location.href;apply();updateUI()}},1000);
+ function monitorClaude(){document.addEventListener('click',e=>{const b=e.target.closest?.('button,[role=button]');if(b&&busySince&&/^(stop|interrupt|cancel|parar|interromper|cancelar)(?:\b|$)/i.test(b.getAttribute('aria-label')||b.getAttribute('title')||b.textContent||''))cancelled=true;},true);const schedule=()=>{if(!queued){queued=true;setTimeout(scan,350)}};new MutationObserver(m=>{if(m.some(x=>x.target!==host&&!host.contains(x.target)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','aria-live','aria-busy','data-status','data-state','data-is-streaming','data-streaming','data-testid','data-tool-status','disabled','hidden','class']});setInterval(schedule,1800);document.addEventListener('visibilitychange',schedule);schedule();}
+ if(claude){
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',monitorClaude,{once:true});
+   else monitorClaude();
+ }
 })();

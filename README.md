@@ -1,6 +1,6 @@
 # Cezbyte — Autonomous Browser Agent
 
-Versão 6.5.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+Versão 6.5.1 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
 
 ## Dupla Claude e Codex
 
@@ -45,7 +45,7 @@ O monitor interpreta controles de parada e indicadores de estado em português e
 
 ## Instalação
 
-1. Extraia **Cezbyte-6.5.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+1. Extraia **Cezbyte-6.5.1.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
 2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
 3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
 4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.

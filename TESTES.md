@@ -1,3 +1,9 @@
+# Correção 6.5.1
+
+O teste `python -B tests/tabs-browser.py` abre oito abas em paralelo no Chromium, entre elas uma página do Claude e a nova guia. O teste atrasa o carregamento dos sites e as respostas da extensão. Verifica o desenho no canvas, a posição e o tamanho salvos, o retorno à aba, a preservação de uma atividade mais recente e o respeito às opções de visibilidade. As APIs da extensão e as mudanças de visibilidade são simuladas.
+
+O teste `node tests/test.js` verifica que oito pedidos simultâneos compartilham uma leitura, mas um novo relatório de atividade entre dois pedidos gera uma leitura atualizada.
+
 # Atualização 6.5.0
 
 - `node tests/test.js` verifica a formação da dupla por serviço, os estados independentes, a expiração de registros e o retorno a uma tarefa com alerta de conclusão pendente.

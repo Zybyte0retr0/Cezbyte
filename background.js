@@ -107,7 +107,24 @@ async function handle(msg,sender){const s=await state();const tab=sender.tab;swi
  case 'CEZ_OPEN_CLAUDE':{const code=msg.code!==false;const list=await chrome.tabs.query({url:['https://claude.ai/*','https://*.claude.ai/*']});const found=list.find(t=>t.id===msg.tabId)||list.find(t=>{try{return new URL(t.url).pathname.startsWith('/code')===code}catch{return false}});if(found){await chrome.windows.update(found.windowId,{focused:true});await chrome.tabs.update(found.id,{active:true})}else await chrome.tabs.create({url:code?'https://claude.ai/code':'https://claude.ai/new'});return {ok:true};}
  case 'CEZ_DRAFT':{if(sender.tab)return {ok:false,message:'Use o painel do Cezbyte.'};if(typeof msg.text!=='string'||!msg.text.trim()||msg.text.length>30000)return {ok:false,message:'Texto inválido.'};const t=s.tabs[msg.tabId];if(!t||!isClaude(t.url))return {ok:false,message:'Selecione uma sessão monitorada.'};let tab;try{tab=await chrome.tabs.get(t.tabId)}catch{};if(!tab||tab.url!==t.url)return {ok:false,message:'A sessão mudou. Atualize a lista.'};await chrome.windows.update(tab.windowId,{focused:true});await chrome.tabs.update(tab.id,{active:true});try{return await chrome.tabs.sendMessage(tab.id,{type:'CEZ_DRAFT_TEXT',text:msg.text,url:t.url})}catch{return {ok:false,message:'Atualize a aba do Claude e tente novamente.'}}}
  default:return {ok:false};}}
-chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(!msg||typeof msg.type!=='string'||!msg.type.startsWith('CEZ_')||['CEZ_SNAPSHOT','CEZ_PET_SYNC'].includes(msg.type))return;chain=chain.catch(()=>{}).then(()=>handle(msg,sender)).then(reply,e=>reply({ok:false,message:String(e)}));return true;});
+// Tabs opened together can share one in-flight read. Any queued write
+// changes the tail of the queue, so subsequent reads see the new state.
+let pendingGet=null;
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(!msg||typeof msg.type!=='string'||!msg.type.startsWith('CEZ_')||
+    ['CEZ_SNAPSHOT','CEZ_PET_SYNC'].includes(msg.type))return;
+  const read=msg.type==='CEZ_GET';
+  if(!read||chain!==pendingGet){
+    chain=chain.catch(()=>{}).then(()=>handle(msg,sender));
+    if(read){
+      const current=pendingGet=chain;
+      const clear=()=>{if(pendingGet===current)pendingGet=null;};
+      current.then(clear,clear);
+    }
+  }
+  chain.then(reply,e=>reply({ok:false,message:String(e)}));
+  return true;
+});
 chrome.notifications.onClicked.addListener(id=>{chain=chain.catch(()=>{}).then(async()=>{const s=await state();await focus(s,s.alerts.find(a=>a.id===id))})});
 chrome.tabs.onRemoved.addListener(id=>{chain=chain.catch(()=>{}).then(async()=>{const s=await state();delete s.tabs[id];delete s.tabs['browser-'+id];await publish(s)})});
 chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url){chain=chain.catch(()=>{}).then(async()=>{const s=await state();if(s.tabs['browser-'+id]||(s.tabs[id]&&s.tabs[id].url!==change.url)){delete s.tabs[id];delete s.tabs['browser-'+id];await publish(s)}})}});

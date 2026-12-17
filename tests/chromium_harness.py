@@ -20,7 +20,8 @@ async def setup(b, root, site, html):
         await route.fulfill(content_type='text/html', body=html)
     await b.route(site + '**', serve)
     await b.add_init_script("\n    const listeners=[];\n    const runtime={id:'test',getURL:path=>'https://agent.test/'+path,\n      onMessage:{addListener:fn=>listeners.push(fn)},\n      sendMessage:async m=>m.type==='agent:stop'?relay('stop',m):{\n        settings:{enabled:true,otherSites:true,size:132},snapshot:{state:'idle',alerts:[]}}};\n    const storage={onChanged:{addListener(){}},local:{get:async()=>({}),set:async()=>{}}};\n    window.deliver=(m,s)=>{let out;for(const fn of listeners)fn(m,{id:'test',...s},v=>out=v);return out};\n    Object.assign(window.chrome,{runtime,storage,tabs:{\n      get:id=>relay('get',id),query:()=>relay('query'),create:opt=>relay('create',opt),\n      update:(id,opt)=>relay('update',id,opt),sendMessage:(id,m)=>relay('message',id,m)},\n      debugger:{attach:async()=>{},detach:async()=>{},sendCommand:(t,k,args)=>relay('cdp',t.tabId,k,args)}\n    });\n    ")
-    scripts = json.loads((root / 'manifest.json').read_text())['content_scripts'][1]['js']
+    groups = json.loads((root / 'manifest.json').read_text())['content_scripts']
+    scripts = [f for group in groups if 'https://*/*' in group['matches'] for f in group['js']]
 
     async def load(p, url):
         await p.goto(url)
