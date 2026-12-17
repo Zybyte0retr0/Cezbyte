@@ -10,7 +10,7 @@
  <div id="highlight" hidden></div><div id="pet" role="button" tabindex="0" aria-label="Abrir Cezbyte"><canvas id="mainCanvas" width="192" height="192"></canvas><span id="tag" hidden></span><span id="dot" hidden>!</span></div><div id="minis" role="group" aria-label="Mini Cezbytes"></div><section id="panel" hidden><header><strong>Cezbyte<span style="color:#ffcc51">.</span></strong><button id="close" aria-label="Fechar">×</button></header><div id="info" role="status"></div><small id="detail"></small></section><div id="toast" hidden role="status"></div>`;
  const $=id=>shadow.getElementById(id),pet=$('pet'),panel=$('panel'),can=$('mainCanvas'),ctx=can.getContext('2d');
  let lookX=0,lookY=0,pointer=null,opening=false; const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const labels={idle:'Em repouso',working:'Programando',thinking:'Pensando',making:'Criando arquivos',processing:'Claude no navegador',notification:'Limite · confira a renovação',heart:'Carinho',surprise:'Surpreso',error:'Erro detectado',success:'Concluído',sleep:'Dormindo',waking:'Despertando'};
+ const labels={idle:'Em repouso',working:'Programando',thinking:'Pensando',making:'Criando arquivos',processing:'No navegador',inspecting:'Investigando',notification:'Limite · confira a renovação',heart:'Carinho',surprise:'Surpreso',error:'Erro detectado',success:'Concluído',sleep:'Dormindo',waking:'Despertando'};
  let pos=null,drag=null,toastTimer;const toast=t=>{ $('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200);};
  function place(x,y){const s=cfg.size;pet.style.left=Math.max(0,Math.min(innerWidth-s,x))+'px';pet.style.top=Math.max(0,Math.min(innerHeight-s,y))+'px';pet.style.right='auto';pet.style.bottom='auto';}
  function resetPlace(){pet.style.left='auto';pet.style.top='auto';pet.style.right='18px';pet.style.bottom='20px';if(pos)place(pos.x,pos.y);}
@@ -32,13 +32,117 @@
  function openPanel(){updateUI();const r=pet.getBoundingClientRect();panel.hidden=false;const w=panel.offsetWidth,h=panel.offsetHeight;panel.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';panel.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h-8))+'px';}
  function stopOrbit(){orbit=null;$('highlight').hidden=true;resetPlace();} async function openAlert(){const a=snap.alert;if(!a||opening||CezMotion.clickAction(snap)!=='ack')return;opening=true;panel.hidden=true;try{const r=await call({type:'CEZ_OPEN',id:a.id});if(r?.snapshot){snap=r.snapshot;updateUI();}if(r?.message)toast(r.message);else if(!r)toast('Não foi possível reconhecer o alerta. Tente novamente.');}finally{opening=false;}}
  function activatePet(){switch(CezMotion.clickAction(snap,!!orbit)){case 'ack':if(orbit)stopOrbit();openAlert();break;case 'stop-location':stopOrbit();break;case 'panel':panel.hidden?openPanel():panel.hidden=true;break;case 'ignore':break;}}
- pet.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();const r=pet.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};pet.setPointerCapture(e.pointerId);});
- pet.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){orbit=null;$('highlight').hidden=true;place(drag.left+dx,drag.top+dy);}});
- pet.addEventListener('pointerup',e=>{if(!drag)return;const moved=drag.moved;drag=null;if(moved){const r=pet.getBoundingClientRect();pos={x:r.left,y:r.top};chrome.storage.local.set({position:pos});panel.hidden=true;}else activatePet();});pet.addEventListener('pointercancel',()=>drag=null);pet.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activatePet()}});
+ // Reactions are local to this tab. They never change the monitoring snapshot.
+ const holdMs=550;
+ let reaction=null, lastWink=-Infinity, stroke=null, lean=0;
+ function canPlay(base=modeNow()){
+   return !cfg.reduceMotion&&!reduced.matches&&!orbit&&!snap.busy&&!snap.alert&&
+     !snap.browserActive&&!snap.subagents&&base==='idle';
+ }
+ function react(name,duration){
+   reaction={name,until:performance.now()+duration};
+ }
+ function visualMode(now,base){
+   if(!canPlay(base)){
+     reaction=stroke=null;
+     return base;
+   }
+   if(drag?.moved)return 'turbo';
+   if(drag?.play&&!drag.held&&now-drag.start>=holdMs){
+     drag.held=true;
+     react('heart',1360);
+   }
+   if(reaction&&now<reaction.until)return reaction.name;
+   reaction=null;
+   return base;
+ }
+ function greet(){
+   const now=performance.now();
+   if(!canPlay()||drag||reaction||now-lastWink<3200)return;
+   lastWink=now;
+   react('wink',860);
+ }
+ pet.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')greet()});
+ pet.addEventListener('pointerleave',()=>{stroke=null});
+ pet.addEventListener('focus',()=>{if(pet.matches(':focus-visible'))greet()});
+ function petting(e){
+   if(e.buttons||!e.isPrimary||!canPlay()||reaction?.name==='heart')return;
+   const now=performance.now();
+   if(!stroke||now-stroke.start>1450){
+     stroke={start:now,x:e.clientX,sign:0,turns:0};
+     return;
+   }
+   const dx=e.clientX-stroke.x;
+   if(Math.abs(dx)<Math.max(10,cfg.size*.13))return;
+   const sign=Math.sign(dx);
+   if(stroke.sign&&stroke.sign!==sign)stroke.turns++;
+   stroke.sign=sign;
+   stroke.x=e.clientX;
+   if(stroke.turns>=2){
+     stroke=null;
+     react('heart',1360);
+   }
+ }
+ pet.addEventListener('pointerdown',e=>{
+   if(e.button!==0||drag||!e.isPrimary)return;
+   e.stopPropagation();
+   const r=pet.getBoundingClientRect(),now=performance.now();
+   stroke=null;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false,
+     start:now,lastX:e.clientX,lastMove:now,velocity:0,play:canPlay(),alertId:snap.alert?.id};
+   pet.setPointerCapture(e.pointerId);
+ });
+ pet.addEventListener('pointermove',e=>{
+   if(!drag)return petting(e);
+   if(e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.hypot(dx,dy)>5)drag.moved=true;
+   if(!drag.moved)return;
+   const now=performance.now();
+   drag.velocity=Math.tanh((e.clientX-drag.lastX)/Math.max(8,now-drag.lastMove)*1.5);
+   drag.lastMove=now;
+   drag.lastX=e.clientX;
+   reaction=null;
+   orbit=null;
+   $('highlight').hidden=true;
+   place(drag.left+dx,drag.top+dy);
+ });
+ pet.addEventListener('pointerup',e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const gesture=drag;
+   drag=null;
+   if(gesture.moved){
+     const r=pet.getBoundingClientRect();
+     pos={x:r.left,y:r.top};
+     chrome.storage.local.set({position:pos});
+     panel.hidden=true;
+     if(canPlay())react('landing',520);
+   }else if(!gesture.held&&gesture.alertId===snap.alert?.id){
+     activatePet();
+   }
+ });
+ function cancelDrag(e){
+   if(!drag||drag.id!==e.pointerId)return;
+   if(drag.moved)resetPlace();
+   drag=null;
+   reaction=null;
+ }
+ pet.addEventListener('pointercancel',cancelDrag);
+ pet.addEventListener('lostpointercapture',cancelDrag);
+ pet.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){
+     e.preventDefault();
+     if(!e.repeat)activatePet();
+   }
+ });
  $('close').onclick=()=>panel.hidden=true;
  window.addEventListener('resize',()=>{if(!orbit)resetPlace();panel.hidden=true});function activity(){const now=Date.now();const sleeping=modeNow()==='sleep';lastInput=now;if(sleeping){wakeUntil=now+CezMotion.WAKE_MS;updateUI();}}window.addEventListener('pointermove',e=>{activity();pointer={x:e.clientX,y:e.clientY};},{passive:true});window.addEventListener('keydown',activity,{passive:true});window.addEventListener('pointerdown',activity,{passive:true,capture:true});document.documentElement.addEventListener('pointerleave',()=>{pointer=null;},{passive:true});window.addEventListener('blur',()=>{pointer=null;});document.addEventListener('visibilitychange',()=>{if(document.hidden)pointer=null;});
  let limitScanAt=0,lastLimitSignature='',lastConnection='',lastPaint=0,modeStart=performance.now(),clock=0;
- function draw(now){if(!host.hidden&&!document.hidden&&now-lastPaint>=15){const dt=Math.min(.08,(now-lastPaint)/1000);lastPaint=now;clock+=dt;let mode=modeNow();if(mode!==lastState){lastState=mode;modeStart=now;updateUI();}const still=cfg.reduceMotion||reduced.matches;const r=pet.getBoundingClientRect();const gaze=CezMotion.gaze(pointer,r,mode==='idle'&&!drag&&!orbit&&!still);const k=1-Math.exp(-dt*10);lookX+=(gaze.x-lookX)*k;lookY+=(gaze.y-lookY)*k;if(still){lookX=0;lookY=0;}const px=Math.min(512,Math.max(192,Math.round(cfg.size*devicePixelRatio*1.5)));if(can.width!==px){can.width=can.height=px;}ctx.setTransform(px/192,0,0,px/192,0,0);ctx.clearRect(0,0,192,192);CezMotion.draw(ctx,{mode,t:(now-modeStart)/1000,clock,lookX,lookY,still});paintMinis(now,r,still);
+ function draw(now){if(!host.hidden&&!document.hidden&&now-lastPaint>=15){const dt=Math.min(.08,(now-lastPaint)/1000);lastPaint=now;clock+=dt;const base=modeNow();
+ const mode=visualMode(now,base);
+ const speed=drag?.moved?drag.velocity*Math.exp(-Math.max(0,now-drag.lastMove)/110):0;
+ lean+=(speed-lean)*(1-Math.exp(-dt*18));
+ if(mode!==lastState){lastState=mode;modeStart=now;updateUI();}const still=cfg.reduceMotion||reduced.matches;const r=pet.getBoundingClientRect();const gaze=CezMotion.gaze(pointer,r,mode==='idle'&&!drag&&!orbit&&!still);const k=1-Math.exp(-dt*10);lookX+=(gaze.x-lookX)*k;lookY+=(gaze.y-lookY)*k;if(still){lookX=0;lookY=0;}const px=Math.min(512,Math.max(192,Math.round(cfg.size*devicePixelRatio*1.5)));if(can.width!==px){can.width=can.height=px;}ctx.setTransform(px/192,0,0,px/192,0,0);ctx.clearRect(0,0,192,192);CezMotion.draw(ctx,{mode,t:(now-modeStart)/1000,clock,lookX,lookY,still,direction:lean});paintMinis(now,r,still);
  if(orbit){if(orbit.start===null)orbit.start=now;const elapsed=now-orbit.start;if(elapsed>6500||!orbit.el.isConnected){stopOrbit();}else{const r=orbit.el.getBoundingClientRect(),h=$('highlight');h.style.left=r.left+'px';h.style.top=r.top+'px';h.style.width=r.width+'px';h.style.height=r.height+'px';const a=elapsed/1000*1.7,s=cfg.size;if(!still){const u=Math.min(1,elapsed/850),ease=u*u*u*(10+u*(-15+6*u));const x=r.left+r.width/2+Math.cos(a)*(r.width/2+s*.28)-s/2,y=r.top+r.height/2+Math.sin(a)*(r.height/2+s*.2)-s/2;place(orbit.from.left+(x-orbit.from.left)*ease,orbit.from.top+(y-orbit.from.top)*ease);}}}}requestAnimationFrame(draw);}
  requestAnimationFrame(draw);
  function focusTarget(msg){if(msg.kind!=='error'){toast('Atividade concluída.');return {located:false};}const entry=targets.get(msg.target);let el=entry?.el;if(!el?.isConnected&&entry){el=CezDetect.classify(document,location.pathname.startsWith('/code')).errors.find(x=>x.key===entry.key)?.el;}if(!el){toast('Não encontrei mais o aviso nesta página.');return {located:false};}el.scrollIntoView({behavior:cfg.reduceMotion?'instant':'smooth',block:'center'});setTimeout(()=>{if(!el.isConnected)return;orbit={el,start:null,from:pet.getBoundingClientRect()};$('highlight').hidden=false;panel.hidden=true;toast('Erro localizado pelo Cezbyte.');},450);return {located:true};}

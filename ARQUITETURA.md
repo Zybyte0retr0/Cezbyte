@@ -1,3 +1,7 @@
+# Atualização 6.2.0
+
+As expressões usam curvas temporais e desenho vetorial em motion.js, inspirados nas sequências do MuseCharm fornecidas pelo usuário. O pacote dispensa a folha de imagens e o GIF de referência. Os gestos em content.js só alteram a animação local e cedem prioridade à atividade real. O agente usa a lupa durante a observação.
+
 # Atualização 6.1.2
 
 Painel lateral reduzido a cabeçalho e atividade. Os controles antigos e o cliente da ponte MCP foram retirados do painel. As descrições abaixo são históricas.

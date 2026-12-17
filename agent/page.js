@@ -178,7 +178,7 @@
     if(m.op==='observe'){
       protect();
       start(m.id,m.still);
-      globalThis.cezAgentMode='thinking';
+      globalThis.cezAgentMode='inspecting';
       return observe();
     }
     if(owner!==m.id)throw Error('Controle interrompido.');

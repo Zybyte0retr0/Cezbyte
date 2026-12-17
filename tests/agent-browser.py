@@ -25,7 +25,7 @@ async def main(w, profile):
         sw = b.service_workers[0] if b.service_workers else await b.wait_for_event('serviceworker')
         base = sw.url.removesuffix('background.js')
         print('MV3', sw.url, await sw.evaluate('chrome.runtime.getManifest().version'))
-        assert await sw.evaluate('chrome.runtime.getManifest().version') == '6.1.2'
+        assert await sw.evaluate('chrome.runtime.getManifest().version') == '6.2.0'
 
         async def serve(route):
             await route.fulfill(content_type='text/html', body=html)

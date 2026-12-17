@@ -1,3 +1,9 @@
+# Atualização 6.2.0
+
+Passaram os testes de poses em Node e os testes de gestos em Chromium. Foram verificados piscadela, carinho por movimento ou toque longo, retorno ao clique normal, prioridade de atividade e alerta, arraste e cancelamento, pouso e redução de movimento. As suítes de miniagentes, monitor do Codex e agente com CDP também passaram. Os testes de gestos e agente usaram arquivos extraídos do ZIP. As APIs de extensão e respostas de IA foram simuladas. Instalação nativa e sessões autenticadas continuam pendentes.
+
+Para repetir os gestos, execute `python -B tests/interactions-browser.py`. O teste de poses está entre as suítes JS abaixo.
+
 # Correção 6.1.1
 
 Chromium com DOM controlado e mensagens simuladas. Passaram navegação para /local/test?hostId=local, distinção de comando histórico e novo, estado working e conclusão. O teste Node confirmou o fluxo de alerta e foco na rota local. A sessão real do usuário não foi acessada.
