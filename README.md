@@ -1,6 +1,10 @@
 # Cezbyte — Autonomous Browser Agent
 
-Versão 6.3.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+Versão 6.4.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+
+## Tamanho do mascote
+
+Clique no ícone do Cezbyte na barra do navegador. Abaixo de **Atividade**, arraste **Tamanho do mascote** para a esquerda ou use o botão **−**. O ajuste vai de 48 a 220 px, em passos de 4 px. A extensão salva o valor automaticamente neste navegador e aplica o tamanho às abas abertas e à nova guia. **Restaurar padrão** volta a 132 px sem alterar a posição salva. Durante o controle pelo agente, o mascote usa temporariamente no máximo 64 px.
 
 ## Nova guia e continuidade entre abas
 
@@ -23,13 +27,13 @@ Durante as tarefas, procure os pontos animados enquanto ele pensa, os olhos conc
 
 ## Monitor automático do Codex Web
 
-Abra uma tarefa em https://chatgpt.com/codex ou na rota `chatgpt.com/local/…` e deixe a aba aberta. Não precisa abrir a janela do agente nem cadastrar chave. O mascote indica pensamento ou execução. Clique na notificação para voltar à tarefa. O painel mostra apenas a atividade e a contagem de abas e tarefas disponíveis.
+Abra uma tarefa em https://chatgpt.com/codex ou na rota `chatgpt.com/local/…` e deixe a aba aberta. Não precisa abrir a janela do agente nem cadastrar chave. O mascote indica pensamento ou execução. Clique na notificação para voltar à tarefa. O painel mostra a atividade e a contagem de abas e tarefas acima do ajuste de tamanho.
 
 O monitor interpreta controles de parada e indicadores de estado em português e inglês no DOM. Não acessa APIs privadas nem envia conversas para modelos. A conclusão é inferida após uma atividade observada encerrar ou perder os indicadores por cinco segundos. Isso não garante sucesso do código. Mudanças de interface, abas suspensas ou páginas com várias tarefas podem causar atrasos, omissões ou alertas incorretos. Não acompanha o CLI, aplicativo desktop ou IDE.
 
 ## Instalação
 
-1. Extraia **Cezbyte-6.3.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+1. Extraia **Cezbyte-6.4.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
 2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
 3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
 4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.

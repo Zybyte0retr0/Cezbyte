@@ -1,2 +1,37 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cezbyte</title><link rel="stylesheet" href="popup.css"></head><body><header><img src="assets/mascot.png" alt=""><div><h1>Cezbyte<span>.</span></h1><p>Claude e Codex · Monitor local</p></div><span class="version">6.3.0</span></header><section class="status" role="status"><div class="indicator"></div><div><small>ATIVIDADE</small><strong id="status">Conectando…</strong><p id="count">—</p><p id="subagents">—</p></div></section>
-<script src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cezbyte</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="assets/mascot.png" alt="">
+    <div><h1>Cezbyte<span>.</span></h1><p>Claude e Codex · Monitor local</p></div>
+    <span class="version">6.4.0</span>
+  </header>
+  <section class="status" role="status">
+    <div class="indicator"></div>
+    <div>
+      <small>ATIVIDADE</small>
+      <strong id="status">Conectando…</strong>
+      <p id="count">—</p>
+      <p id="subagents" hidden></p>
+    </div>
+  </section>
+  <div class="size-control">
+    <label for="size">Tamanho do mascote</label>
+    <output id="pixels" for="size">132 px</output>
+    <div class="size-row">
+      <button id="smaller" aria-label="Diminuir mascote">−</button>
+      <input id="size" type="range" min="48" max="220" step="4" value="132">
+      <button id="larger" aria-label="Aumentar mascote">+</button>
+    </div>
+    <button id="resetSize">Restaurar padrão</button>
+    <p id="sizeError" role="alert" hidden>Não foi possível salvar o tamanho.</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

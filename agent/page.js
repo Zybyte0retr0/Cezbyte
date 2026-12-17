@@ -6,7 +6,7 @@
   const style = document.createElement('style');
   style.textContent = `
     :host(.piloting) #pet {
-      pointer-events:none!important; width:64px!important; height:64px!important;
+      pointer-events:none!important; width:min(64px,var(--pet-size,64px))!important; height:min(64px,var(--pet-size,64px))!important;
       left:var(--pilot-x)!important; top:var(--pilot-y)!important;
       transition:left .25s ease-out,top .25s ease-out,width .18s,height .18s;
     }

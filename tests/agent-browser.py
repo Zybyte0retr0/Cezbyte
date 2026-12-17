@@ -25,7 +25,7 @@ async def main(w, profile):
         sw = b.service_workers[0] if b.service_workers else await b.wait_for_event('serviceworker')
         base = sw.url.removesuffix('background.js')
         print('MV3', sw.url, await sw.evaluate('chrome.runtime.getManifest().version'))
-        assert await sw.evaluate('chrome.runtime.getManifest().version') == '6.3.0'
+        assert await sw.evaluate('chrome.runtime.getManifest().version') == '6.4.0'
 
         async def serve(route):
             await route.fulfill(content_type='text/html', body=html)
@@ -44,7 +44,8 @@ async def main(w, profile):
     await panel.goto(base + 'popup.html')
     await expect(panel.locator('#status')).not_to_have_text('Conectando…')
     await expect(panel.locator('section')).to_have_count(1)
-    await expect(panel.locator('input,button,textarea,select')).to_have_count(0)
+    await expect(panel.get_by_role('slider',name='Tamanho do mascote')).to_have_value('132')
+    await expect(panel.locator('textarea,select')).to_have_count(0)
     await panel.close()
     print('PASS side panel document, settings and mascot')
     if harness:

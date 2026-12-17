@@ -1,3 +1,7 @@
+# Atualização 6.4.0
+
+O teste `python -B tests/size-browser.py` passou no Chromium com as APIs de extensão simuladas. Verificou os limites, o ajuste ao vivo, a etiqueta em 48 px, a persistência na reabertura do painel e da nova guia e a restauração de 132 px. Também passaram os testes de gestos, nova guia, miniagentes e controle do navegador. A instalação nativa continua pendente.
+
 # Atualização 6.3.0
 
 Passaram os testes Node, os gestos, o arraste de miniagentes, a integração do agente e o novo teste de duas páginas em Chromium. O teste de nova guia confirmou retomada e término do carinho, posição proporcional, fase de programação, abertura de endereço, envio da busca à API simulada e edição dos atalhos. O teste Node confirmou persistência na sessão e rejeição de horários desatualizados.

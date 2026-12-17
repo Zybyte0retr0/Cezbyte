@@ -1,3 +1,7 @@
+# Atualização 6.4.0
+
+O painel grava o tamanho do mascote na preferência local size. As abas e a nova guia recebem as mudanças pelo evento de armazenamento. O controle pelo agente limita o tamanho a 64 px e respeita tamanhos menores.
+
 # Atualização 6.3.0
 
 O service worker guarda horários de atividade, despertar e reação na sessão. A extensão transmite somente o tipo de gesto reconhecido e os horários relevantes para sincronizar o mascote. O movimento do ponteiro e o conteúdo de teclas ficam na aba. As reações expiram pelo relógio compartilhado. O armazenamento local preserva a posição do mascote, as dimensões úteis no último arraste e os atalhos da nova guia.
