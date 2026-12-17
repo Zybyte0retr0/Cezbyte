@@ -1,3 +1,7 @@
+# Atualização 6.1.0
+
+O módulo codex.js observa mudanças no DOM em rotas /codex do chatgpt.com, inclusive navegação interna. O worker valida a origem e encaminha os estados ao mascote e às notificações. O painel original recebeu ajustes de texto, contagem e identificação do provedor. A análise abaixo refere-se à versão anterior.
+
 # Cezbyte 6.0.0 · auditoria e implementação
 
 ## Inspeção dos anexos

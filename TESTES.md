@@ -1,3 +1,7 @@
+# Atualização 6.1.0
+
+O teste tests/codex-browser.py passou em Chromium com HTML controlado e transporte simulado. Valida pensamento, execução, término, erro, cancelamento e exclusão de conversas comuns. As suítes JS e MCP passaram, incluindo separação dos provedores e foco da aba com APIs simuladas. A interface real autenticada do Codex e a instalação nativa permanecem pendentes. Os resultados abaixo são históricos.
+
 # Validação do Cezbyte 6.0.0
 
 Ambiente Linux com Chromium 156.0.8078.79 em modo headless, Playwright e Node.js 24.22.3. Os testes usam páginas locais de ensaio com endereços HTTPS interceptados.

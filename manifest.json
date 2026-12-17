@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Cezbyte — Autonomous Browser Agent",
-  "version": "6.0.0",
-  "description": "Mascote e monitor do Claude com agente de navegação por comandos. Use Ctrl+Shift+Y para abrir o agente.",
+  "version": "6.1.0",
+  "description": "Mascote e monitor do Claude e Codex Web com agente de navegação por comandos. Use Ctrl+Shift+Y para abrir o agente.",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
@@ -64,6 +64,15 @@
         "https://claude.ai/*",
         "https://*.claude.ai/*"
       ]
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "codex.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [

@@ -1,10 +1,16 @@
 # Cezbyte — Autonomous Browser Agent
 
-Versão 6.0.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel original. O número 5.6 exibido nesse painel faz parte do visual preservado. Confira a versão instalada na página de extensões.
+Versão 6.1.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel original.  Confira a versão instalada na página de extensões.
+
+## Monitor automático do Codex Web
+
+Abra uma tarefa em https://chatgpt.com/codex e deixe a aba aberta. Não precisa abrir a janela do agente nem cadastrar chave. O mascote indica pensamento ou execução. Clique na notificação para voltar à tarefa. O painel mostra a contagem de abas e o histórico. A lista de rascunhos continua exclusiva do Claude.
+
+O monitor interpreta controles de parada e indicadores de estado em português e inglês no DOM. Não acessa APIs privadas nem envia conversas para modelos. A conclusão é inferida após uma atividade observada encerrar ou perder os indicadores por cinco segundos. Isso não garante sucesso do código. Mudanças de interface, abas suspensas ou páginas com várias tarefas podem causar atrasos, omissões ou alertas incorretos. Não acompanha o CLI, aplicativo desktop ou IDE.
 
 ## Instalação
 
-1. Extraia **Cezbyte-6.0.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+1. Extraia **Cezbyte-6.1.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
 2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
 3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
 4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.
