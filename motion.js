@@ -180,7 +180,7 @@ function accents(ctx,mode,v,t,c,still,direction){
    ctx.restore();
  }
 }
-function draw(ctx,{direction=0,mode='idle',t=0,clock=0,lookX=0,lookY=0,still=false}){const c=still?0:clock;let s=cache.get(ctx);if(!s){s={mode,phase:c,last:c,busy:0,sleep:0,open:0,error:0,make:0,code:0};cache.set(ctx,s)}const dt=still?1:clamp(c-s.last,0,.08);s.last=c;const k=still?1:1-Math.exp(-dt*7);const set=(n,v)=>s[n]=lerp(s[n],v,k);set('busy',['working','thinking','processing','making'].includes(mode)?1:0);set('sleep',mode==='sleep'?1:0);set('open',['surprise','error','thinking','inspecting','turbo'].includes(mode)?1:0);set('error',mode==='error'?1:0);set('make',mode==='making'?1:0);set('code',mode==='working'?1:0);s.phase+=dt*(.55+s.busy*.85);const p=still?0:s.phase;const wake=mode==='waking'?wakePose(t,still):wakePose(WAKE_MS/1000,true);
+function draw(ctx,{direction=0,mode='idle',t=0,clock=0,lookX=0,lookY=0,still=false}){const c=still?0:clock;let s=cache.get(ctx);if(!s){s={last:-Infinity,busy:0,sleep:0,open:0,error:0,make:0,code:0};cache.set(ctx,s)}const dt=c-s.last;s.last=c;const k=still||dt<0||dt>.25?1:1-Math.exp(-dt*7);const set=(n,v)=>s[n]=lerp(s[n],v,k);set('busy',['working','thinking','processing','making'].includes(mode)?1:0);set('sleep',mode==='sleep'?1:0);set('open',['surprise','error','thinking','inspecting','turbo'].includes(mode)?1:0);set('error',mode==='error'?1:0);set('make',mode==='making'?1:0);set('code',mode==='working'?1:0);const p=c*.55+s.busy*.36*Math.sin(c*2.2);const wake=mode==='waking'?wakePose(t,still):wakePose(WAKE_MS/1000,true);
  const v=pose(mode,t,still,direction);
  if(!still&&mode==='working'){lookX=.34*Math.sin(t*4.1);lookY=.15;}
  if(!still&&mode==='thinking'){lookX=.4*Math.sin(t*2.4);lookY=-.42;}
@@ -188,7 +188,7 @@ function draw(ctx,{direction=0,mode='idle',t=0,clock=0,lookX=0,lookY=0,still=fal
  ctx.save();ctx.translate(96,96);ctx.translate(0,Math.sin(c*2.15)*(2.8+s.busy*1.4)*(1-s.sleep)+s.sleep*4+v.lift);ctx.rotate(Math.sin(c*1.25)*.035+v.tilt+lookX*.065);const breathe=1+Math.sin(c*2)*.014;ctx.translate(0,wake.lift);ctx.rotate(wake.tilt);ctx.scale(breathe*wake.sx*(1+v.squeeze),breathe*wake.sy*(1-v.squeeze));
  if(s.make>.01)cube(ctx,c,s.make);if(s.make<.99){ctx.save();ctx.globalAlpha=(1-s.make)*(1-s.sleep*.23);ctx.scale(1-s.make*.32,1-s.make*.32);const a=-.96+Math.sin(p*.77)*.13,b=.31+Math.sin(p*.68+1)*.12,flat1=.41+Math.sin(p*.65)*.10,flat2=.42+Math.sin(p*.72+1)*.11;
  ring(ctx,77+wake.spread+v.spread,flat1,a,false,false,p, false);ring(ctx,77+wake.spread+v.spread,flat2,b,false,true,p*.56+1.1,s.error>.5);body(ctx,s.error>.5);
- const blinkPhase=(c+1.3)%5.1,blink=still?1:1-.92*Math.exp(-(((blinkPhase-2.6)/.085)**2));const close=mode==='waking'?wake.blink:lerp(blink,1,s.sleep),opening=mode==='waking'?wake.open:s.open;
+ const blinkPhase=(c+1.3)%5.1,blink=still||mode==='heart'||mode==='wink'?1:1-.92*Math.exp(-(((blinkPhase-2.6)/.085)**2));const close=mode==='waking'?wake.blink:lerp(blink,1,s.sleep),opening=mode==='waking'?wake.open:s.open;
  for(const x of [-21,21])expression(ctx,x,4,opening,close,s.error>.5,lookX,lookY,v,s.sleep);
  ring(ctx,77+wake.spread+v.spread,flat2,b,true,true,p*.56+1.1,s.error>.5);ring(ctx,77+wake.spread+v.spread,flat1,a,true,false,p,false);ctx.restore()}
  if(s.code>.015)code(ctx,c,s.code);if(mode==='thinking'){for(let i=0;i<3;i++){ctx.globalAlpha=.35+.65*(Math.sin(c*4-i*.8)+1)/2;ctx.fillStyle='#ffcb32';ctx.beginPath();ctx.arc(30+i*11,-65+Math.sin(c*4-i)*2,2.6,0,TAU);ctx.fill()}ctx.globalAlpha=1}

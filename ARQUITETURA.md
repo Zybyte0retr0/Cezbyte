@@ -1,3 +1,9 @@
+# Atualização 6.3.0
+
+O service worker guarda horários de atividade, despertar e reação na sessão. A extensão transmite somente o tipo de gesto reconhecido e os horários relevantes para sincronizar o mascote. O movimento do ponteiro e o conteúdo de teclas ficam na aba. As reações expiram pelo relógio compartilhado. O armazenamento local preserva a posição do mascote, as dimensões úteis no último arraste e os atalhos da nova guia.
+
+A página declarada em chrome_url_overrides carrega os mesmos scripts de animação e monitoramento visual das abas comuns. Os scripts do agente de automação não rodam na nova guia. A página usa chrome.search.query para a busca.
+
 # Atualização 6.2.0
 
 As expressões usam curvas temporais e desenho vetorial em motion.js, inspirados nas sequências do MuseCharm fornecidas pelo usuário. O pacote dispensa a folha de imagens e o GIF de referência. Os gestos em content.js só alteram a animação local e cedem prioridade à atividade real. O agente usa a lupa durante a observação.

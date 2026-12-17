@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nova guia</title>
+  <link rel="icon" href="../assets/icon32.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><canvas id="stars"></canvas><div class="planet"></div></div>
+  <header>Cezbyte<span>.</span></header>
+  <main>
+    <time id="clock"></time>
+    <p id="date"></p>
+    <form id="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+      <input id="query" type="text" aria-label="Pesquisar ou abrir um endereço" placeholder="Pesquisar ou abrir um endereço" autocomplete="off" required>
+      <button title="Ir" aria-label="Ir"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </form>
+    <p id="message" role="status"></p>
+    <nav id="links" aria-label="Atalhos"></nav>
+  </main>
+  <dialog aria-labelledby="title">
+    <form id="edit">
+      <h2 id="title"></h2>
+      <label>Nome<input id="name" maxlength="30" required></label>
+      <label>Endereço<input id="address" placeholder="https://exemplo.com" required></label>
+      <div class="actions">
+        <button id="remove" type="button">Remover</button>
+        <button id="cancel" type="button">Cancelar</button>
+        <button class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="newtab.js"></script>
+  <script src="../motion.js"></script>
+  <script src="../mini-layout.js"></script>
+  <script src="../content.js"></script>
+</body>
+</html>

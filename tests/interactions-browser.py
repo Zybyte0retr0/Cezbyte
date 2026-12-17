@@ -49,6 +49,12 @@ with sync_playwright() as w:
     pose('wink')
     for x in [400,328,400,328]:
         mouse.move(x,306,steps=4)
+    assert page.evaluate("rendered.mode!=='heart'")
+    pose('idle')
+    mouse.move(100,100)
+    mouse.move(330,306)
+    for x in [402,330,402,330]:
+        mouse.move(x,306,steps=4)
     pose('heart')
     expect(panel).to_be_hidden()
     page.evaluate("publish('working')")

@@ -1,3 +1,9 @@
+# Atualização 6.3.0
+
+Passaram os testes Node, os gestos, o arraste de miniagentes, a integração do agente e o novo teste de duas páginas em Chromium. O teste de nova guia confirmou retomada e término do carinho, posição proporcional, fase de programação, abertura de endereço, envio da busca à API simulada e edição dos atalhos. O teste Node confirmou persistência na sessão e rejeição de horários desatualizados.
+
+Execute `python -B tests/newtab-browser.py` para repetir o teste visual. A integração nativa com Ctrl+T e a pesquisa no mecanismo padrão ainda exigem um perfil que permita instalar a extensão. As APIs da extensão foram simuladas nesta máquina.
+
 # Atualização 6.2.0
 
 Passaram os testes de poses em Node e os testes de gestos em Chromium. Foram verificados piscadela, carinho por movimento ou toque longo, retorno ao clique normal, prioridade de atividade e alerta, arraste e cancelamento, pouso e redução de movimento. As suítes de miniagentes, monitor do Codex e agente com CDP também passaram. Os testes de gestos e agente usaram arquivos extraídos do ZIP. As APIs de extensão e respostas de IA foram simuladas. Instalação nativa e sessões autenticadas continuam pendentes.

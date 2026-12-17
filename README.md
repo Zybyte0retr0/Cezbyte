@@ -1,13 +1,21 @@
 # Cezbyte — Autonomous Browser Agent
 
-Versão 6.2.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+Versão 6.3.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+
+## Nova guia e continuidade entre abas
+
+Ao abrir uma guia normal, o Cezbyte substitui a página padrão pela sua própria tela com o mascote, relógio, busca e atalhos. Se o navegador pedir confirmação, mantenha a alteração para ver o mascote. A permissão `search` permite enviar uma busca ao mecanismo padrão do navegador quando você pressiona Enter. Endereços de sites também podem ser abertos diretamente.
+
+Use **Adicionar** para criar um atalho ou **⋮** para editar e remover. Os atalhos do Cezbyte são locais. A extensão não importa o histórico nem os atalhos da página padrão. Outra extensão ou uma política do navegador pode controlar a nova guia. O mascote não aparece em páginas internas protegidas, como configurações, nem substitui a página anônima.
+
+Ao mudar de aba, a extensão recupera a posição, a atividade, o sono e as reações ainda em curso. Após arrastar o mascote nesta versão, a posição também se adapta às proporções da janela. O olhar segue o ponteiro da página atual. O arraste em andamento e o cursor do agente continuam restritos à página em uso.
 
 ## Gestos do mascote
 
 Experimente quando o Cezbyte estiver em repouso, sem tarefas ou alertas pendentes.
 
-- Passe o ponteiro sobre o mascote para receber uma piscadela.
-- Mova o ponteiro de um lado para o outro sobre o rosto, sem clicar, ou mantenha o toque por pouco mais de meio segundo. Os olhos viram corações.
+- Pare o ponteiro sobre o mascote por cerca de meio segundo para receber uma piscadela.
+- Para fazer carinho, mantenha pressionado por 0,75 segundo sem arrastar ou faça duas idas e voltas amplas no rosto em até 1,6 segundo. Espere a piscadela terminar antes de começar o gesto. Os olhos viram corações.
 - Arraste o mascote para reposicioná-lo. Ele se inclina na direção horizontal do movimento e dá um pequeno salto ao pousar.
 - Um clique curto continua abrindo o status ou reconhecendo um alerta.
 
@@ -21,7 +29,7 @@ O monitor interpreta controles de parada e indicadores de estado em português e
 
 ## Instalação
 
-1. Extraia **Cezbyte-6.2.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+1. Extraia **Cezbyte-6.3.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
 2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
 3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
 4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.

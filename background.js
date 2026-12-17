@@ -5,7 +5,12 @@ const settings=()=>chrome.storage.local.get(defaults);
 const isClaude=url=>{try{const u=new URL(url),h=u.hostname;return u.protocol==='https:'&&(h==='claude.ai'||h.endsWith('.claude.ai'))}catch{return false}};
 const isCodex=url=>{try{const u=new URL(url);return u.origin==='https://chatgpt.com'&&/^\/(?:codex|local)(?:\/|$)/.test(u.pathname)}catch{return false}};
 function snapshot(s){const now=Date.now(), tabs=Object.values(s.tabs).filter(t=>now-t.at<(t.source==='browser'?15000:180000));const alert=s.alerts.find(a=>!a.read&&a.kind==='error')||s.alerts.find(a=>!a.read&&a.kind==='limit')||s.alerts.find(a=>!a.read);const busy=tabs.filter(t=>t.active).sort((a,b)=>Number(a.source==='browser')-Number(b.source==='browser')||b.at-a.at)[0];const recent=s.alerts.find(a=>a.kind==='success'&&!a.read);const bridgeActive=!!(s.bridge&&s.bridge.until>now);const taskCounts=new Map();for(const t of tabs){if(isClaude(t.url)&&Number.isInteger(t.subagents)){const key=t.url.split('#')[0];taskCounts.set(key,Math.max(taskCounts.get(key)||0,t.subagents));}}const subagents=[...taskCounts.values()].reduce((a,b)=>a+b,0);return {subagents,subagentsKnown:taskCounts.size>0,state:alert?.kind==='error'?'error':alert?.kind==='limit'?'notification':busy?.codex?busy.state:recent?'success':busy?.state||(bridgeActive?'processing':'idle'),alert:alert||null,limits:s.limits||[],alerts:s.alerts.slice(0,20),codexCount:tabs.filter(t=>t.codex).length,sessions:tabs.filter(t=>!t.codex).map(t=>({tabId:t.tabId,connection:t.connection||'unknown',active:t.active,state:t.state,subagents:t.subagents??null,code:new URL(t.url).pathname.startsWith('/code')})),monitored:tabs.length,browserActive:bridgeActive||tabs.some(t=>t.source==='browser'&&t.active),busy:busy||null};}
-async function publish(s){await chrome.storage.session.set({[STORE]:s});const snap=snapshot(s);const unread=s.alerts.filter(a=>!a.read).length;await chrome.action.setBadgeText({text:unread?String(Math.min(unread,99)):snap.busy?'•':''});await chrome.action.setBadgeBackgroundColor({color:snap.state==='error'?'#c82b26':'#e89a18'});const tabs=await chrome.tabs.query({});await Promise.allSettled(tabs.map(t=>chrome.tabs.sendMessage(t.id,{type:'CEZ_SNAPSHOT',snapshot:snap})));return snap;}
+async function publish(s){
+ const snap=snapshot(s);
+ if(snap.state!=='idle'&&s.pet){s.pet.pose='cancel';s.pet.start=Date.now();s.pet.wake=0}
+ await chrome.storage.session.set({[STORE]:s});
+ chrome.runtime.sendMessage?.({type:'CEZ_SNAPSHOT',snapshot:snap}).catch(()=>{});
+ const unread=s.alerts.filter(a=>!a.read).length;await chrome.action.setBadgeText({text:unread?String(Math.min(unread,99)):snap.busy?'•':''});await chrome.action.setBadgeBackgroundColor({color:snap.state==='error'?'#c82b26':'#e89a18'});const tabs=await chrome.tabs.query({});await Promise.allSettled(tabs.map(t=>chrome.tabs.sendMessage(t.id,{type:'CEZ_SNAPSHOT',snapshot:snap})));return snap;}
 async function notify(a){const cfg=await settings();if(!cfg.enabled||!cfg.notifications)return;try{await chrome.notifications.create(a.id,{type:'basic',iconUrl:'assets/icon128.png',title:a.codex?(a.kind==='error'?'Codex · Erro na tarefa':'Codex · Atividade encerrada'):a.kind==='error'?'Cezbyte · Erro detectado':a.kind==='limit'?'Cezbyte · Horário de renovação chegou':'Cezbyte · Atividade concluída',message:a.codex?'Clique para voltar à tarefa no Codex.':a.kind==='error'?'Clique para abrir o Claude e localizar o aviso.':a.kind==='limit'?'O horário informado pelo Claude chegou. Confira se seu limite foi renovado.':'O Claude encerrou uma atividade monitorada. Clique para voltar.',priority:1});}catch(e){console.warn('Cezbyte notification:',e)}}
 async function focus(s,a){if(a?.kind==='limit'){a.read=true;await chrome.notifications.clear(a.id).catch(()=>{});const updated=await publish(s);return {ok:true,snapshot:updated,message:'Horário de renovação atingido. Confira o limite em Configurações > Uso do Claude.'};}if(!a)return {ok:false,message:'Nenhum alerta para abrir.'};let tab;try{tab=await chrome.tabs.get(a.tabId)}catch{};if(!tab||!(a.codex?isCodex:isClaude)(tab.url||a.url)){a.read=true;await chrome.notifications.clear(a.id).catch(()=>{});return {ok:false,snapshot:await publish(s),message:'A aba original não está mais aberta.'}};if(tab.url&&tab.url!==a.url){a.read=true;await chrome.notifications.clear(a.id).catch(()=>{});return {ok:false,snapshot:await publish(s),message:'A sessão mudou. Abra a conversa original pelo histórico.'}};let located=false,opened=false;try{await chrome.windows.update(tab.windowId,{focused:true});await chrome.tabs.update(tab.id,{active:true});opened=true;const r=await chrome.tabs.sendMessage(tab.id,{type:'CEZ_FOCUS',kind:a.kind,target:a.target});located=!!r?.located}catch{};a.read=true;await chrome.notifications.clear(a.id).catch(()=>{});const updated=await publish(s);return {ok:true,located,snapshot:updated,message:a.codex&&opened?'Aba do Codex aberta.':located?'Aviso localizado.':!opened?'Alerta reconhecido; não foi possível abrir a aba.':a.kind==='error'?'Aba aberta; a mensagem pode ter mudado ou saído da página.':'Aba do Claude aberta.'};}
 
@@ -19,20 +24,51 @@ function queueLimits(){chain=chain.catch(()=>{}).then(restoreLimits).catch(conso
 chrome.alarms?.onAlarm.addListener(a=>{if(a.name.startsWith(LIMIT_ALARM))queueLimits()});
 chrome.runtime.onStartup?.addListener(queueLimits);chrome.runtime.onInstalled?.addListener(queueLimits);
 
+// Session-only timing. Store no pointer path, keystrokes or page content.
+async function sharePet(s,msg,sender){
+  if(sender.frameId>0||!sender.tab)return {ok:false};
+  const now=Date.now();
+  if(!Number.isFinite(msg.at)||msg.at>now+500||msg.at<now-90000)return {ok:false};
+  const pet=s.pet||{};
+  pet.input=Math.max(pet.input||0,msg.at);
+  if(msg.wake)pet.wake=Math.max(pet.wake||0,msg.at);
+  if(['heart','wink','landing','cancel'].includes(msg.pose)&&msg.at>=(pet.start||0)){
+    pet.pose=msg.pose;
+    pet.start=msg.at;
+  }
+  s.pet=pet;
+  await chrome.storage.session.set({[STORE]:s});
+  if(msg.pose||msg.wake){
+    const update={type:'CEZ_PET_SYNC',pet};
+    const tabs=await chrome.tabs.query({active:true});
+    await Promise.allSettled(tabs.filter(t=>t.id!==sender.tab.id).map(t=>chrome.tabs.sendMessage(t.id,update)));
+    // Extension documents (including New Tab) receive runtime messages.
+    chrome.runtime.sendMessage?.(update).catch(()=>{});
+  }
+  return {ok:true};
+}
 async function handle(msg,sender){const s=await state();const tab=sender.tab;switch(msg.type){
  case 'CEZ_BRIDGE_ACTIVITY':{if(tab||sender.url!==chrome.runtime.getURL('popup.html'))return {ok:false};s.bridge=msg.active?{until:Date.now()+100000}:null;return {snapshot:await publish(s)};}
- case 'CEZ_GET':s.limits=pendingLimits(await loadLimits());return {snapshot:snapshot(s),settings:await settings()};
+ case 'CEZ_PET':return sharePet(s,msg,sender);
+ case 'CEZ_GET':
+   if(!s.pet){
+     s.pet={input:Date.now()};
+     await chrome.storage.session.set({[STORE]:s});
+   }
+   s.limits=pendingLimits(await loadLimits());
+   return {snapshot:snapshot(s),settings:await settings(),pet:s.pet};
  case 'CEZ_LIMIT_REPORT':{if(!tab||sender.frameId>0||!isClaude(tab.url)||!isClaude(sender.url||tab.url)||!(await settings()).enabled)return {ok:false};const changed=await trackLimits(s,msg.limits);return {snapshot:changed?await publish(s):snapshot(s)};}
  case 'CEZ_CODEX':
  case 'CEZ_REPORT':{const codex=msg.type==='CEZ_CODEX';
  const allowed=codex?isCodex:isClaude;
- if(!tab||sender.frameId>0||!allowed(tab.url)||!allowed(sender.url||tab.url))return {ok:false};const cfg=await settings();if(!cfg.enabled)return {ok:false};const old=s.tabs[tab.id];const t={codex,tabId:tab.id,url:sender.url||tab.url,active:!!msg.active,subagents:Number.isInteger(msg.subagents)&&msg.subagents>=0&&msg.subagents<=999?msg.subagents:null,connection:['ready','login','unknown'].includes(msg.connection)?msg.connection:'unknown',state:['idle','thinking','working','making'].includes(msg.state)?msg.state:'idle',at:Date.now()};s.tabs[tab.id]=t;let changed=!old||old.active!==t.active||old.state!==t.state||old.url!==t.url||old.connection!==t.connection||old.subagents!==t.subagents;for(const evt of (Array.isArray(msg.events)?msg.events:[]).slice(0,8)){if(!['error','success'].includes(evt.kind)||typeof evt.target!=='string'||evt.target.length>100)continue;const id=`cez-${tab.id}-${evt.target}`;if(s.alerts.some(a=>a.id===id))continue;const a={codex,id,kind:evt.kind,tabId:tab.id,url:t.url,target:evt.target,at:Date.now(),read:false};s.alerts.unshift(a);s.alerts=s.alerts.slice(0,50);changed=true;await notify(a)}if(changed)return {snapshot:await publish(s)};await chrome.storage.session.set({[STORE]:s});return {snapshot:snapshot(s)};}
+ if(!tab||sender.frameId>0||!allowed(tab.url)||!allowed(sender.url||tab.url))return {ok:false};const cfg=await settings();if(!cfg.enabled)return {ok:false};const old=s.tabs[tab.id];const t={codex,tabId:tab.id,url:sender.url||tab.url,active:!!msg.active,subagents:Number.isInteger(msg.subagents)&&msg.subagents>=0&&msg.subagents<=999?msg.subagents:null,connection:['ready','login','unknown'].includes(msg.connection)?msg.connection:'unknown',state:['idle','thinking','working','making'].includes(msg.state)?msg.state:'idle',at:Date.now()};t.since=old?.state===t.state&&old.url===t.url?(old.since||old.at):t.at;
+ s.tabs[tab.id]=t;let changed=!old||old.active!==t.active||old.state!==t.state||old.url!==t.url||old.connection!==t.connection||old.subagents!==t.subagents;for(const evt of (Array.isArray(msg.events)?msg.events:[]).slice(0,8)){if(!['error','success'].includes(evt.kind)||typeof evt.target!=='string'||evt.target.length>100)continue;const id=`cez-${tab.id}-${evt.target}`;if(s.alerts.some(a=>a.id===id))continue;const a={codex,id,kind:evt.kind,tabId:tab.id,url:t.url,target:evt.target,at:Date.now(),read:false};s.alerts.unshift(a);s.alerts=s.alerts.slice(0,50);changed=true;await notify(a)}if(changed)return {snapshot:await publish(s)};await chrome.storage.session.set({[STORE]:s});return {snapshot:snapshot(s)};}
  case 'CEZ_OPEN':{const a=s.alerts.find(a=>!a.read&&a.id===msg.id)||(!msg.id?s.alerts.find(a=>!a.read):null);if(!a)return {ok:false,snapshot:snapshot(s)};return focus(s,a);}
  case 'CEZ_CLEAR':for(const a of s.alerts){a.read=true;await chrome.notifications.clear(a.id).catch(()=>{})}return {snapshot:await publish(s)};
  case 'CEZ_OPEN_CLAUDE':{const code=msg.code!==false;const list=await chrome.tabs.query({url:['https://claude.ai/*','https://*.claude.ai/*']});const found=list.find(t=>t.id===msg.tabId)||list.find(t=>{try{return new URL(t.url).pathname.startsWith('/code')===code}catch{return false}});if(found){await chrome.windows.update(found.windowId,{focused:true});await chrome.tabs.update(found.id,{active:true})}else await chrome.tabs.create({url:code?'https://claude.ai/code':'https://claude.ai/new'});return {ok:true};}
  case 'CEZ_DRAFT':{if(sender.tab)return {ok:false,message:'Use o painel do Cezbyte.'};if(typeof msg.text!=='string'||!msg.text.trim()||msg.text.length>30000)return {ok:false,message:'Texto inválido.'};const t=s.tabs[msg.tabId];if(!t||!isClaude(t.url))return {ok:false,message:'Selecione uma sessão monitorada.'};let tab;try{tab=await chrome.tabs.get(t.tabId)}catch{};if(!tab||tab.url!==t.url)return {ok:false,message:'A sessão mudou. Atualize a lista.'};await chrome.windows.update(tab.windowId,{focused:true});await chrome.tabs.update(tab.id,{active:true});try{return await chrome.tabs.sendMessage(tab.id,{type:'CEZ_DRAFT_TEXT',text:msg.text,url:t.url})}catch{return {ok:false,message:'Atualize a aba do Claude e tente novamente.'}}}
  default:return {ok:false};}}
-chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(!msg||typeof msg.type!=='string'||!msg.type.startsWith('CEZ_'))return;chain=chain.catch(()=>{}).then(()=>handle(msg,sender)).then(reply,e=>reply({ok:false,message:String(e)}));return true;});
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(!msg||typeof msg.type!=='string'||!msg.type.startsWith('CEZ_')||['CEZ_SNAPSHOT','CEZ_PET_SYNC'].includes(msg.type))return;chain=chain.catch(()=>{}).then(()=>handle(msg,sender)).then(reply,e=>reply({ok:false,message:String(e)}));return true;});
 chrome.notifications.onClicked.addListener(id=>{chain=chain.catch(()=>{}).then(async()=>{const s=await state();await focus(s,s.alerts.find(a=>a.id===id))})});
 chrome.tabs.onRemoved.addListener(id=>{chain=chain.catch(()=>{}).then(async()=>{const s=await state();delete s.tabs[id];delete s.tabs['browser-'+id];await publish(s)})});
 chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url){chain=chain.catch(()=>{}).then(async()=>{const s=await state();if(s.tabs['browser-'+id]||(s.tabs[id]&&s.tabs[id].url!==change.url)){delete s.tabs[id];delete s.tabs['browser-'+id];await publish(s)}})}});

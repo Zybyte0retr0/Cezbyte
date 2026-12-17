@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cezbyte — Autonomous Browser Agent",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "description": "Mascote e monitor do Claude e Codex Web com agente de navegação por comandos. Use Ctrl+Shift+Y para abrir o agente.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -11,7 +11,8 @@
     "tabs",
     "activeTab",
     "alarms",
-    "debugger"
+    "debugger",
+    "search"
   ],
   "background": {
     "service_worker": "background.js"
@@ -111,5 +112,8 @@
       },
       "description": "Interromper a tarefa"
     }
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab/index.html"
   }
 }
