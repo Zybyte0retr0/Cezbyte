@@ -1,0 +1,18 @@
+header{position:sticky;top:0;background:#121212;z-index:2;padding:8px 0;margin:0}
+body{padding-top:0}
+#stop{margin-left:auto;color:#ff9187;border-color:#84352e}
+fieldset{padding:0;border:none;margin:0;min-width:0}
+label,summary{display:block;font-weight:600;margin:14px 0 6px}
+summary{color:#ffca46;cursor:pointer}
+.row{display:flex;gap:8px}
+.row select{min-width:0}
+input{width:100%;border-radius:8px;border:1px solid #383838;padding:9px;background:#191919;font:inherit}
+#privacy{margin-top:9px}
+#answer,#log{overflow-wrap:anywhere;white-space:pre-wrap}
+#answer{line-height:1.6}
+#answer:not(:empty){border-left:2px solid #ffca46;padding:5px 12px}
+#log{padding-left:25px;font-size:12px;color:#bbb}
+#preview{max-width:100%}
+#permission pre{font-size:13px;max-height:240px}
+#state{color:#ffca46}
+#shot{max-width:100%;margin-top:12px}

@@ -1,0 +1,41 @@
+# Validação do Cezbyte 6.0.0
+
+Ambiente Linux com Chromium 156.0.8078.79 em modo headless, Playwright e Node.js 24.22.3. Os testes usam páginas locais de ensaio com endereços HTTPS interceptados.
+
+## Resultados
+
+| Verificação | Resultado |
+| --- | --- |
+| Integridade dos ZIPs, versão MV3 e arquivos referenciados | Passou |
+| Menu e recursos visuais comparados com o ZIP base | Idênticos |
+| Sete testes unitários novos | Passaram. URLs, ações permitidas, coordenadas, credenciais, busca, ambiguidade, JSON e formatos de API |
+| Suítes originais em Node | Passaram. Detecção, sessões, alertas, foco, animação, limites, miniagentes e MCP local com cliente de teste |
+| Teste original de arraste no Chromium | Passou com DOM real e APIs de extensão simuladas |
+| Painel e mascote no Chromium | Os documentos carregaram, o painel recebeu dados simulados e o mascote mudou de 132 para 64 px, acompanhou o alvo e voltou à posição anterior |
+| Execução no Chromium | Passaram digitação, Enter, clique, clique duplo por coordenadas, rolagem, captura JPEG, criação e troca de páginas, navegação, leitura e busca simples |
+| Segurança | Passaram Esc, botão Parar, recusa de alvo alterado, bloqueio de campo de senha antes da chamada à API e rejeição de ação fora da lista com nova observação |
+| OpenAI e Anthropic | Passaram com respostas simuladas, incluindo múltiplas rodadas, resultado após clique, prévia e autorização de imagem |
+| Instalação MV3 real | Bloqueada pela política administrativa da máquina de testes. A inicialização real do service worker, atalhos, integração com o painel nativo e chrome.debugger.attach continuam pendentes |
+| APIs reais e IA local | Não testadas com chaves, faturamento ou modelo Gemini Nano disponível |
+| Chrome e Edge em computador de usuário | Pendentes, incluindo possíveis conflitos de atalhos, permissões e depuração |
+
+O teste de integração carregou os scripts do ZIP descompactado. O adaptador de teste simula chrome.runtime, chrome.tabs, chrome.storage e a conexão do depurador. As páginas, o DOM, os eventos de entrada e a captura foram executados em Chromium com uma sessão CDP real do Playwright. O painel foi carregado como documento. A simulação não valida a política de segurança ou o transporte entre contextos de uma instalação MV3. Nenhuma chamada real a um modelo foi cobrada.
+
+## Reproduzir a partir das fontes
+
+Para desenvolvimento, use Node.js, Python com Playwright e Chromium em /usr/bin/chromium. Esses programas não são necessários para o uso da extensão.
+
+```sh
+set -e
+for f in tests/*.js tests/*.cjs; do node "$f"; done
+node --test tests/agent-unit.mjs
+python tests/mini-drag-browser-test.py
+CEZ_HARNESS=1 python -B tests/agent-browser.py
+python tests/package.py ../dist
+```
+
+Onde o navegador de testes aceitar extensões descompactadas, execute também `python -B tests/agent-browser.py` sem CEZ_HARNESS. Para testar uma pasta extraída, defina EXTENSION_PATH com o caminho absoluto. As respostas dos provedores continuam simuladas nesse teste.
+
+## Aceitação manual pendente
+
+Instale em um perfil de teste, abra o painel pelo ícone e a janela por atalho. Teste “role 500; leia” numa página pública longa. Confira o selo, a volta à posição original e Esc durante a execução. Com uma chave de uso limitado, escolha uma página pública sem dados privados e peça uma comparação de preços. Verifique os valores e recuse uma ação antes de repeti-la. Repita no Edge. Não use transações ou dados reais sensíveis nesses ensaios.

@@ -1,0 +1,25 @@
+# Cezbyte 6.0.0 · auditoria e implementação
+
+## Inspeção dos anexos
+
+A base 5.6.0 contém 31 arquivos. A referência Claude 1.0.117 contém 525 arquivos, incluindo 399 scripts JS. A inspeção estática percorreu os dois pacotes e mapeou manifestos, pontos de entrada, chamadas de APIs do Chromium e nomes de operações CDP. A referência é uma distribuição compilada. A varredura não equivale a uma revisão semântica linha por linha de todas as dependências. A extensão Claude não foi executada nem redistribuída.
+
+O Claude separa carregador de service worker, scripts de acessibilidade e cursor, indicador visual, painel, opções e integração com sites. Os pacotes de execução de atalhos e prompts contêm operações de mouse, teclado, captura, DOM, navegação, rede e execução de scripts. Também há indícios de prompts salvos, agendamento, grupos de abas, Google Meet, captura de vídeo, diagnóstico de rede, downloads, políticas corporativas e comunicação nativa. Esses recursos extras e os mecanismos privados de autenticação não foram incorporados. O novo motor foi escrito sobre as APIs públicas. Não usa a chave de assinatura, código, fontes ou endpoints internos da referência.
+
+## O que foi preservado
+
+Os arquivos popup.html, popup.js, popup.css e bridge-panel.js do menu e painel 5.6 permanecem idênticos. Também permanecem os ícones e o mascote, o motor de animação, posições, preferências, miniagentes arrastáveis, estados de sono e despertar, monitoramento local do Claude, rascunhos, alertas, notificações, lembretes de limites e ferramentas manuais. O arquivo content.js ganhou uma prioridade temporária de animação. O arquivo background.js ganhou o tratamento dos atalhos. O armazenamento existente mantém suas chaves. A documentação histórica e a ponte antiga acompanham as fontes.
+
+## Fluxo novo
+
+| Componente | Responsabilidade |
+| --- | --- |
+| manifest.json e background.js | Uma extensão MV3, um service worker, painel original e atalhos para abrir ou interromper o agente |
+| agent/index.html, agent/agent.css e agent/app.js | Janela própria, seleção da aba e modelo, autorizações, bloqueio de tarefas simultâneas, log em memória e parada |
+| agent/planner.mjs | Interpretador local, Prompt API, Responses API, Messages API e análise de JSON |
+| agent/policy.mjs | Lista de ações, campos obrigatórios, referências, coordenadas, URLs, teclas e limites |
+| agent/engine.mjs | Planejamento iterativo, novas observações, recuperação, autorização por origem, abas, CDP, captura e cancelamento |
+| agent/page.js | Observação no contexto isolado, estrutura semântica, filtragem, verificação de alvos, rolagem, cursor e redução temporária do mascote |
+| content.js e motion.js | Desenho e animações originais, preferências e posição de repouso |
+
+A janela controla o ciclo para que a execução não dependa da duração de vida do service worker MV3. As mensagens usam um espaço de nomes separado, com checagem de remetente. A cada rodada o agente lê novamente a página, cria referências curtas, valida uma ação e confere a origem e o documento. Para ações de ponteiro também confere o elemento sob o ponto e sua identidade depois da autorização. O Chrome executa a entrada via Input.dispatchMouseEvent, Input.dispatchKeyEvent e Input.insertText. A captura usa Page.captureScreenshot. A animação suave é do cursor visual e do mascote. O movimento CDP vai diretamente ao destino. A automação não move o mouse do sistema operacional.

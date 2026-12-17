@@ -1,0 +1,106 @@
+{
+  "manifest_version": 3,
+  "name": "Cezbyte — Autonomous Browser Agent",
+  "version": "6.0.0",
+  "description": "Mascote e monitor do Claude com agente de navegação por comandos. Use Ctrl+Shift+Y para abrir o agente.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "notifications",
+    "sidePanel",
+    "tabs",
+    "activeTab",
+    "alarms",
+    "debugger"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Cezbyte",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://*.claude.ai/*"
+      ],
+      "js": [
+        "detector.js",
+        "limits.js",
+        "subagents.js",
+        "motion.js",
+        "mini-layout.js",
+        "content.js",
+        "browser-tools.js",
+        "agent/page.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "motion.js",
+        "mini-layout.js",
+        "content.js",
+        "browser-tools.js",
+        "agent/page.js"
+      ],
+      "run_at": "document_idle",
+      "exclude_matches": [
+        "https://claude.ai/*",
+        "https://*.claude.ai/*"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/mascot.png"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://*.claude.ai/*",
+    "http://127.0.0.1:17345/*",
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "options_page": "agent/index.html",
+  "commands": {
+    "open-agent": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Abrir o agente Cezbyte"
+    },
+    "stop-agent": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+9"
+      },
+      "description": "Interromper a tarefa"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cezbyte · Agente</title>
+<link rel="stylesheet" href="../popup.css">
+<link rel="stylesheet" href="agent.css">
+</head>
+<body>
+<header><img src="../assets/mascot.png" alt=""><div><h1>Cezbyte<span>.</span></h1><p>Agente de navegação</p></div><button id="stop" disabled>■ Parar · Esc</button></header>
+<form id="task" class="connect">
+<fieldset id="fields">
+<label for="tab">Aba de trabalho</label>
+<div class="row"><select id="tab" required></select><button id="refresh" type="button" aria-label="Atualizar abas">↻</button></div>
+<label for="provider">Como executar</label>
+<select id="provider">
+<option value="local">Comandos simples · sem IA</option>
+<option value="chrome">IA local · Chrome Gemini Nano</option>
+<option value="openai">OpenAI · API</option>
+<option value="anthropic">Claude · API</option>
+</select>
+<div id="credentials" hidden>
+<label for="key">Chave da API · somente nesta janela</label>
+<input id="key" type="password" autocomplete="off" spellcheck="false">
+<label for="model">Modelo</label><input id="model" spellcheck="false">
+</div>
+<p id="privacy"></p>
+<label for="goal">O que você quer que eu faça?</label>
+<textarea id="goal" rows="3" maxlength="3000" required></textarea>
+<button class="primary">Executar tarefa</button>
+</fieldset>
+</form>
+<section class="connect bridge" id="permission" hidden>
+<strong>Confirme antes de continuar</strong>
+<pre id="request"></pre><img id="preview" hidden alt="Captura para envio">
+<div class="actions"><button id="deny">Recusar</button><button id="allow" class="primary">Autorizar</button></div>
+</section>
+<h2 id="state" role="status">Pronto</h2>
+<div id="answer" aria-live="polite"></div>
+<img id="shot" hidden alt="Captura local">
+<details><summary>Atividade recente</summary><ol id="log" reversed></ol></details>
+<footer>Ctrl+Shift+Y abre o agente. Ctrl+Shift+9 interrompe. Revise as ações e mantenha a aba de trabalho selecionada. Nunca inclua senhas ou dados bancários.</footer>
+<script type="module" src="app.js"></script>
+</body></html>

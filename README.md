@@ -1,0 +1,47 @@
+# Cezbyte — Autonomous Browser Agent
+
+Versão 6.0.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel original. O número 5.6 exibido nesse painel faz parte do visual preservado. Confira a versão instalada na página de extensões.
+
+## Instalação
+
+1. Extraia **Cezbyte-6.0.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
+3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
+4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.
+5. Abra um site público HTTPS. Pressione **Ctrl+Shift+Y** (no Mac, Command+Shift+Y) ou abra **Opções da extensão** nos detalhes do Cezbyte. Se houver conflito, configure os atalhos em `chrome://extensions/shortcuts` ou `edge://extensions/shortcuts`.
+
+## Primeiro uso
+
+Escolha a aba na janela do agente. O modo inicial **Comandos simples** funciona sem IA e sem custo de API. Numa página com um campo de busca identificado, escreva **pesquise café** e clique em **Executar tarefa**. Confira o site, autorize a leitura e confirme o Enter. Para uma demonstração sem formulário, tente **role 500; leia** numa página longa.
+
+Para um pedido livre, escolha uma IA antes de executar. Por exemplo, abra uma página de produtos e peça “Compare os três cafés mais baratos nesta página, calcule o preço por quilo e mostre uma tabela”. O agente recebe o objetivo e a observação, valida uma ação por vez, executa e lê novamente. O resultado aparece na janela. Confira as conclusões da IA. Cada tarefa começa sem a memória da anterior.
+
+Mantenha a janela do agente aberta ao lado do navegador. O mascote usa o tamanho reduzido durante o controle, respeitando as preferências de visibilidade e movimento. O selo IA indica o controle do agente inclusive em comandos simples. A janela mostra o histórico das últimas 100 atividades até ser fechada.
+
+**Interrompa com Parar, Esc na janela ou na página controlada, ou Ctrl+Shift+9**. Em uma página em carregamento, prefira Parar ou o atalho global. Parar cancela as próximas operações e solicitações pendentes. Ações já realizadas não são desfeitas. Se fechar a janela à força, a marca visual pode levar até 15 segundos para sumir.
+
+## Escolha do modelo
+
+- **OpenAI** usa [Responses API](https://platform.openai.com/docs/api-reference/responses). Informe uma chave da API e um modelo disponível na sua conta, inicialmente `gpt-4.1-mini`. O conector solicita saída JSON e usa `store:false`.
+- **Claude** usa [Messages API](https://platform.claude.com/docs/en/api/messages) com a chave pessoal da Anthropic e o modelo configurável, inicialmente `claude-sonnet-4-6`. Usa acesso direto do navegador.
+- **Chrome** usa [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) de texto quando a instalação oferece `LanguageModel` e o dispositivo suporta Gemini Nano. Pode exigir espaço, hardware compatível e download do modelo. Prefira inglês. Não presuma disponibilidade no Edge.
+- **Comandos simples** interpreta uma lista limitada em português. Exemplos válidos incluem `digite café em Buscar; enter em Buscar; leia`, `clique em Aplicar`, `mova em Buscar`, `clique duas vezes em 150,330`, `role -400`, `capture`, `aguarde`, `abra https://example.org`, `nova aba https://example.org; aba 1`. As coordenadas são pixels CSS a partir do canto superior esquerdo da área da página. O nome do elemento deve ser inequívoco. A captura fica na janela.
+
+As APIs remotas requerem internet, conta de desenvolvedor, chave e saldo ou cota. Cada etapa pode gerar cobrança. Assinar ChatGPT ou Claude não fornece automaticamente créditos de API. O comando é dado **na janela do agente**. A extensão não captura conversas do ChatGPT, Claude ou Codex para executar instruções. O campo do menu antigo continua inserindo um rascunho no Claude para revisão.
+
+**Codex e MCP.** Um [cliente MCP como o Codex](https://developers.openai.com/codex/mcp/) precisa de um servidor compatível. Uma extensão MV3 sozinha não fornece um processo stdio ou um servidor HTTP permanente. A ponte opcional 5.6 para Claude Code foi preservada apenas no ZIP de fontes, com documentação histórica. A seção MCP do menu continua visível por compatibilidade. Ignore a orientação de instalar a ponte para usar o agente. A ponte é um fluxo separado, externo ao modo somente navegador. Não foi testada com Codex ou Claude Code reais.
+
+## Autorização e segurança
+
+- A autorização vale por origem e tarefa. Um redirecionamento pode carregar outro site, mas a leitura depende de nova autorização. O agente usa a aba selecionada e as que ele cria. Limites de cinco abas, cinco minutos, 24 rodadas e duas tentativas consecutivas de recuperação para falhas previstas.
+- Cliques, teclas, URLs e escrita fora de uma busca literal exigem confirmação. Leia o destino e o texto. Recuse qualquer ação inesperada. Se um pedido reproduzir conteúdo de página enganoso, ignore-o. Não autorize compras, transferências ou envios sensíveis. Não use em bancos, páginas de autenticação, prontuários ou documentos confidenciais.
+- O agente filtra campos protegidos e alguns padrões de credenciais. Trata a página como dados não confiáveis. Uma lista fechada de ações impede execução arbitrária de JavaScript pelo modelo. Essas proteções são parciais. Páginas maliciosas podem trocar alvos ou induzir a IA a errar.
+- Nas APIs remotas, o provedor recebe objetivo, origem, título, texto do recorte visível, estrutura e rótulos dos controles, incluindo alguns fora da tela, além do histórico da tarefa. A imagem só é enviada após prévia e autorização. Informações pessoais podem aparecer nesses dados. O histórico inclui dados das páginas anteriores da mesma tarefa.
+- A chave fica na memória da janela. Feche-a ao terminar. Nunca distribua uma extensão com chave embutida. Use uma chave com orçamento limitado em perfil confiável. Em produção compartilhada prefira um servidor de gestão de credenciais, que exigiria infraestrutura externa.
+- A permissão ampla `debugger` permite CDP e pode exibir um aviso do navegador. O agente conecta para cada operação que precisa de CDP e desconecta depois. As permissões originais mantêm monitoramento, armazenamento, notificações, abas, painel e alarmes. As novas origens de API são fixas.
+
+## Limites e solução de problemas
+
+Páginas internas do navegador, lojas de extensões, iframes, documentos protegidos e controles em shadow DOM de terceiros não são alvos suportados. O agente aceita HTTPS e loopback HTTP de desenvolvimento. Use páginas carregadas e feche o DevTools se houver conflito de depuração. Se a aba perder a seleção, selecione-a e reinicie a tarefa. Abas abertas espontaneamente por um site não entram automaticamente na tarefa.
+
+A árvore semântica é uma representação reduzida do DOM e ARIA, sem a árvore nativa completa do Chromium. A visão usa JPEG da área da página, com possível diferença de escala em telas de alta densidade. O modelo local trabalha só com texto. Páginas extensas podem exceder o contexto do modelo. Em erros HTTP, confira a chave, modelo, crédito, restrições de rede e limites. Veja [TESTES.md](TESTES.md) para a cobertura real e [ARQUITETURA.md](ARQUITETURA.md) para a auditoria e os módulos.

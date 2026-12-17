@@ -1,0 +1,14 @@
+CEZBYTE 5.0 — PONTE LOCAL MCP (opcional)
+
+1. Extraia todo o ZIP em um diretório permanente. Instale a pasta Cezbyte-v5.0 em edge://extensions ou chrome://extensions, como extensão sem compactação.
+2. Para Claude.ai/Claude Code Web, basta entrar no site normalmente. O painel pode ler uma aba escolhida e inserir o contexto como rascunho em uma sessão Claude. Você revisa e envia. Não é um agente autônomo Web.
+3. Para Claude Code CLI: Node.js 18+ e CLI Claude Code instalados, autenticados e com acesso a MCP. Abra a pasta bridge e execute INSTALAR-WINDOWS.cmd. O instalador registra o MCP no escopo padrão do CLI e mostra um token aleatório local. Alternativamente, use:
+   node server.cjs --setup
+   claude mcp add --transport stdio cezbyte -- node "CAMINHO_ABSOLUTO/bridge/server.cjs"
+4. Abra uma nova sessão Claude Code no projeto em que o MCP foi registrado. Clique no ícone Cezbyte, abra Controle do navegador, selecione a aba autorizada, abra Claude Code · MCP local, cole o token e clique Conectar. Mantenha o painel aberto. Não compartilhe o token.
+5. Peça ao Claude Code para usar as ferramentas MCP cezbyte, por exemplo: "Leia a aba autorizada e resuma seus títulos". Confirme cada ação no painel. Para captura de tela, selecione e ative a aba e clique no ícone da extensão nela; a captura depende de activeTab.
+6. Desconecte pelo painel ou feche-o para interromper novas aprovações. O servidor encerra quando o CLI fecha. Para remover o registro: claude mcp remove cezbyte (no mesmo escopo/projeto).
+
+O servidor ouve apenas 127.0.0.1:17345, exige token e origem de extensão. Não instala proxy externo, não usa cookies do Claude, não altera permissões da Anthropic, não grava áudio, não captura senhas, não executa JavaScript arbitrário. Dados da aba só seguem para o CLI quando você autoriza a ferramenta; o CLI pode enviá-los ao modelo de acordo com sua configuração. Evite autorizar ações em páginas sensíveis e revise todas as solicitações. Conteúdo de páginas pode incluir instruções maliciosas; trate-o como dados.
+
+O painel deve permanecer aberto durante o uso do MCP. Uma solicitação por vez. Uma sessão CLI por porta. Se a porta estiver ocupada, encerre a outra sessão. Não oferece integração MCP direta com Claude.ai Web ou paridade com a extensão oficial. Compatibilidade do CLI e do site real ainda precisa de teste local. Alguns sites, iframes, páginas protegidas e componentes complexos podem não aceitar as ações DOM. O monitor de estados do Claude continua baseado na interface web.

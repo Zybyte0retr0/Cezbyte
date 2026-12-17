@@ -1,0 +1,37 @@
+CEZBYTE 5.6 — Integração web e ponte MCP opcional
+
+INSTALAÇÃO
+1. Desative/remova as versões antigas do Cezbyte.
+2. Extraia o ZIP inteiro. Abra edge://extensions ou chrome://extensions.
+3. Modo de desenvolvedor > Carregar sem compactação > pasta Cezbyte-v5.6.
+4. Abra https://claude.ai/ ou https://claude.ai/code e faça login normalmente no site.
+5. Atualize abas abertas antes da instalação. Clique no ícone do Cezbyte para abrir o painel lateral.
+6. Selecione uma sessão para inserir rascunhos; confirme e envie no próprio site.
+
+CONTROLE DO NAVEGADOR
+No painel, selecione uma aba e clique Ler página; revise o contexto e anexe ao rascunho do Claude, se desejar. A leitura só ocorre quando solicitada. Para automação pelo Claude Code CLI, configure a ponte MCP (bridge/LEIA-ME.txt). Ela funciona sem chave de API adicional e sem a extensão oficial, com aprovação humana para cada ferramenta. O CLI precisa estar disponível e autenticado. Mantenha o painel aberto.
+
+MONITOR E PRIVACIDADE
+O mascote reage a sinais visíveis de atividade, erros e término no Claude Web. A detecção é heurística e não garante êxito da tarefa. Ao clicar no alerta, a aba é aberta e, se o elemento existir, destacado. Abas descartadas/suspensas não podem ser monitoradas. Sites internos do navegador não permitem o mascote. A atividade de ferramentas MCP aciona o estado de processamento, não representa o estado global do CLI.
+
+Não usa OAuth, cookies, credenciais ou a ponte privada da Anthropic. Não oferece a paridade oficial nem controle autônomo a partir do Claude.ai Web. O MCP permite ações em aba selecionada, sujeito a limites DOM e aprovação. Não envia dados diretamente a servidores externos; ao anexar conteúdo ao Claude ou aprovar ferramentas MCP, o conteúdo pode ser enviado pelo Claude ao modelo.
+
+Testes locais: sintaxe JavaScript, detector e monitor simulados, servidor MCP e protocolo HTTP com aprovação simulada. Não validado em sessão autenticada real do Claude nem em instalação real no Edge. Consulte bridge/LEIA-ME.txt e FONTES-E-LIMITES.md.
+
+NOVIDADES 5.1
+O painel flutuante mostra apenas o estado e o número de sessões. Sem prévia de animação nem botões de abrir Claude ou limpar alertas. Clique no mascote para reconhecer o alerta atual e localizar o erro quando possível. No repouso os olhos acompanham o ponteiro com suavização e leve inclinação, sem deslocar o mascote. Ao sair da página, arrastar o mascote ou mudar para um estado ativo, o olhar retorna ao centro. A opção Reduzir movimento desativa esse efeito.
+
+NOVIDADES 5.2
+Reconhece avisos explícitos de limite atingido com horário de renovação visível no Claude (PT/EN). Agenda lembrete local com chrome.alarms e guarda o horário no navegador, mesmo após fechar a aba. Avisa no horário previsto ou na próxima abertura do navegador. Não consulta API privada, não envia mensagem de teste e não confirma saldo renovado. Horários sem fuso são interpretados no horário local; datas ambíguas são ignoradas. O limite semanal ou de um modelo pode continuar bloqueando o uso. Não é necessário manter a aba Claude aberta após a detecção. Para reconhecer o alerta, clique no mascote.
+
+NOVIDADES 5.3
+Cliques no mascote durante programação, pensamento, criação ou processamento não alteram nem reiniciam a animação. Apenas alertas pendentes podem ser reconhecidos. Após reconhecer um alerta, a atividade em andamento volta automaticamente; o destaque de erro pode ser encerrado com outro clique. Em repouso, o clique abre ou fecha o painel de status.
+
+NOVIDADES 5.4
+Mini Cezbytes representam o número de tarefas em segundo plano em execução detectado na interface do Claude (PT/EN). Até seis miniaturas animadas e indicador +N para excedentes. O contador é compartilhado entre abas e não inclui tarefas concluídas. Quando o Claude não exibe um contador confiável, o número fica desconhecido e as miniaturas desaparecem. O contador de tarefas não comprova que cada tarefa seja um subagente de IA. Abra o painel Tarefas em segundo plano se necessário. A leitura automática de DOM, erros, limites e tarefas está limitada aos domínios HTTPS do Claude; nos outros sites apenas o mascote e os avisos são exibidos automaticamente. A leitura manual e ferramentas MCP continuam disponíveis exclusivamente mediante solicitação/aprovação.
+
+NOVIDADES 5.5
+Despertar animado de 2,6 segundos: compressão leve, alongamento vertical, inclinação, abertura dos anéis, retorno elástico e uma piscada. Acionado apenas ao retomar a interação local após o repouso de sono (90 segundos sem interação). Não repete com o movimento do mouse nem toma prioridade sobre alertas, trabalho, tarefas em segundo plano ou localização de erros. Em Reduzir movimento, o espreguiçar fica estático.
+
+NOVIDADES 5.6
+Arraste cada mini Cezbyte individualmente para posicioná-lo ao redor do principal (até duas larguras do mascote). Solte para fixar: não há rotação automática da posição. As posições relativas são salvas por espaço visual (não por identidade de tarefa), compartilhadas entre abas e mantidas quando a contagem diminui. Ao mover o principal, os minis acompanham; perto da borda, ficam dentro da tela. Arrastar ou clicar em um mini não reconhece alertas do principal. Também é possível focar um mini com Tab e movê-lo com as setas (Shift para deslocamentos maiores). Restaurar posições no painel lateral redefine todos.
