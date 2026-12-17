@@ -1,16 +1,16 @@
 # Cezbyte — Autonomous Browser Agent
 
-Versão 6.1.1 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel original.  Confira a versão instalada na página de extensões.
+Versão 6.1.2 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
 
 ## Monitor automático do Codex Web
 
-Abra uma tarefa em https://chatgpt.com/codex ou na rota `chatgpt.com/local/…` e deixe a aba aberta. Não precisa abrir a janela do agente nem cadastrar chave. O mascote indica pensamento ou execução. Clique na notificação para voltar à tarefa. O painel mostra a contagem de abas e o histórico. A lista de rascunhos continua exclusiva do Claude.
+Abra uma tarefa em https://chatgpt.com/codex ou na rota `chatgpt.com/local/…` e deixe a aba aberta. Não precisa abrir a janela do agente nem cadastrar chave. O mascote indica pensamento ou execução. Clique na notificação para voltar à tarefa. O painel mostra apenas a atividade e a contagem de abas e tarefas disponíveis.
 
 O monitor interpreta controles de parada e indicadores de estado em português e inglês no DOM. Não acessa APIs privadas nem envia conversas para modelos. A conclusão é inferida após uma atividade observada encerrar ou perder os indicadores por cinco segundos. Isso não garante sucesso do código. Mudanças de interface, abas suspensas ou páginas com várias tarefas podem causar atrasos, omissões ou alertas incorretos. Não acompanha o CLI, aplicativo desktop ou IDE.
 
 ## Instalação
 
-1. Extraia **Cezbyte-6.1.1.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+1. Extraia **Cezbyte-6.1.2.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
 2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
 3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
 4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.
@@ -33,9 +33,9 @@ Mantenha a janela do agente aberta ao lado do navegador. O mascote usa o tamanho
 - **Chrome** usa [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) de texto quando a instalação oferece `LanguageModel` e o dispositivo suporta Gemini Nano. Pode exigir espaço, hardware compatível e download do modelo. Prefira inglês. Não presuma disponibilidade no Edge.
 - **Comandos simples** interpreta uma lista limitada em português. Exemplos válidos incluem `digite café em Buscar; enter em Buscar; leia`, `clique em Aplicar`, `mova em Buscar`, `clique duas vezes em 150,330`, `role -400`, `capture`, `aguarde`, `abra https://example.org`, `nova aba https://example.org; aba 1`. As coordenadas são pixels CSS a partir do canto superior esquerdo da área da página. O nome do elemento deve ser inequívoco. A captura fica na janela.
 
-As APIs remotas requerem internet, conta de desenvolvedor, chave e saldo ou cota. Cada etapa pode gerar cobrança. Assinar ChatGPT ou Claude não fornece automaticamente créditos de API. O comando é dado **na janela do agente**. A extensão não captura conversas do ChatGPT, Claude ou Codex para executar instruções. O campo do menu antigo continua inserindo um rascunho no Claude para revisão.
+As APIs remotas requerem internet, conta de desenvolvedor, chave e saldo ou cota. Cada etapa pode gerar cobrança. Assinar ChatGPT ou Claude não fornece automaticamente créditos de API. O comando é dado **na janela do agente**. A extensão não captura conversas do ChatGPT, Claude ou Codex para executar instruções.
 
-**Codex e MCP.** Um [cliente MCP como o Codex](https://developers.openai.com/codex/mcp/) precisa de um servidor compatível. Uma extensão MV3 sozinha não fornece um processo stdio ou um servidor HTTP permanente. A ponte opcional 5.6 para Claude Code foi preservada apenas no ZIP de fontes, com documentação histórica. A seção MCP do menu continua visível por compatibilidade. Ignore a orientação de instalar a ponte para usar o agente. A ponte é um fluxo separado, externo ao modo somente navegador. Não foi testada com Codex ou Claude Code reais.
+**Codex e MCP.** Um [cliente MCP como o Codex](https://developers.openai.com/codex/mcp/) precisa de um servidor compatível. Uma extensão MV3 sozinha não fornece um processo stdio ou um servidor HTTP permanente. A ponte opcional 5.6 para Claude Code foi preservada apenas no ZIP de fontes, com documentação histórica. O painel de atividade não inclui controles MCP. A ponte é um fluxo separado, externo ao modo somente navegador. Não foi testada com Codex ou Claude Code reais.
 
 ## Autorização e segurança
 

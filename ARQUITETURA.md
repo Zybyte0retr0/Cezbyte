@@ -1,3 +1,7 @@
+# Atualização 6.1.2
+
+Painel lateral reduzido a cabeçalho e atividade. Os controles antigos e o cliente da ponte MCP foram retirados do painel. As descrições abaixo são históricas.
+
 # Atualização 6.1.0
 
 O módulo codex.js observa mudanças no DOM em rotas /codex e /local do chatgpt.com, inclusive navegação interna. O worker valida a origem e encaminha os estados ao mascote e às notificações. O painel original recebeu ajustes de texto, contagem e identificação do provedor. A análise abaixo refere-se à versão anterior.
