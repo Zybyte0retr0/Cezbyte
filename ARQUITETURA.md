@@ -1,3 +1,9 @@
+# Atualização 6.5.0
+
+O service worker agrupa as abas ativas por serviço e envia `snapshot.duo` com o estado e o horário de início de cada um quando ambos estão ativos. Ele prioriza a programação entre várias sessões do mesmo serviço e ignora registros vencidos e atividades de automação. Uma conclusão pendente continua acessível sem interromper a animação da tarefa que segue ativa.
+
+Cada página escolhe o destaque a partir da URL atual, inclusive em navegações do ChatGPT sem recarga. O módulo `mini-layout.js` calcula os limites do arraste, a posição dos dois mascotes e a órbita de dez segundos pelo relógio compartilhado. O segundo canvas só é desenhado durante a dupla. O arraste salva a posição proporcional ao espaço disponível para o conjunto.
+
 # Atualização 6.4.0
 
 O painel grava o tamanho do mascote na preferência local size. As abas e a nova guia recebem as mudanças pelo evento de armazenamento. O controle pelo agente limita o tamanho a 64 px e respeita tamanhos menores.

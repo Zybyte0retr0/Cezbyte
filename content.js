@@ -6,18 +6,87 @@
  const session=Math.random().toString(36).slice(2,10);const uid=()=>session+'-'+(++sequence);
  const host=document.createElement('div');host.id='cezbyte-extension-root';host.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;visibility:hidden;';document.documentElement.append(host);
  const shadow=host.attachShadow({mode:'open'});shadow.innerHTML=`<style>
- :host{all:initial} *{box-sizing:border-box} #pet{position:fixed;right:18px;bottom:20px;width:132px;height:132px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;outline:none;filter:drop-shadow(0 7px 9px #0006)} #pet:active{cursor:grabbing} #pet:focus-visible{outline:2px solid #ffcd47;border-radius:24px} canvas{width:100%;height:100%;display:block;pointer-events:none} #tag{position:absolute;bottom:0;left:50%;transform:translateX(clamp(calc(4px - var(--center,50vw)), -50%, calc(100vw - var(--center,50vw) - 100% - 4px)));width:max-content;max-width:calc(100vw - 8px);white-space:nowrap;background:#141414ed;border:1px solid #ffffff22;border-radius:999px;padding:5px 9px;color:#ffd477;font:600 10px/1.1 system-ui,sans-serif;pointer-events:none;box-shadow:0 4px 18px #0003} #dot{position:absolute;top:3%;right:7%;border:1px solid #8e2516;background:#b92c16;color:#ffd76b;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font:800 14px system-ui;pointer-events:none} [hidden]{display:none!important} #panel{position:fixed;width:270px;max-width:calc(100vw - 16px);background:#151515;color:#f3f1ec;border:1px solid #ffffff25;border-radius:18px;padding:14px;box-shadow:0 14px 55px #0007;pointer-events:auto;font:13px/1.45 system-ui,sans-serif;backdrop-filter:none} #panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px} #panel strong{font-size:17px;letter-spacing:-.5px} #panel small{display:block;color:#a5a5a5;margin:7px 0 0} button{font:600 12px system-ui;border:1px solid #ffffff20;border-radius:9px;background:#282828;color:#fff;padding:9px 10px;cursor:pointer} button:hover{background:#383838} #close{padding:4px 8px} #highlight{position:fixed;pointer-events:none;border:2px solid #ff493d;border-radius:10px;box-shadow:0 0 0 5px #ff493d35,0 0 23px #ff493d88} #minis{position:fixed;inset:0;pointer-events:none;overflow:visible} .mini{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;outline:none;filter:drop-shadow(0 3px 5px #0006);animation:mini-in .24s ease-out both} .mini:active{cursor:grabbing}.mini:focus-visible{outline:2px solid #ffcd47;border-radius:14px}.mini canvas{width:100%;height:100%} .mini-more{position:absolute;background:#17120a;color:#ffd477;border:1px solid #8c641e;border-radius:999px;padding:3px 7px;font:600 11px system-ui;white-space:nowrap;pointer-events:none} @keyframes mini-in{from{opacity:0;scale:.7}to{opacity:1;scale:1}} @media(prefers-reduced-motion:reduce){.mini{animation:none}} #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:80vw;background:#181818;color:#fff;border:1px solid #ffcf55;border-radius:10px;padding:10px 15px;font:13px system-ui;pointer-events:none} </style>
- <div id="highlight" hidden></div><div id="pet" role="button" tabindex="0" aria-label="Abrir Cezbyte"><canvas id="mainCanvas" width="192" height="192"></canvas><span id="tag" hidden></span><span id="dot" hidden>!</span></div><div id="minis" role="group" aria-label="Mini Cezbytes"></div><section id="panel" hidden><header><strong>Cezbyte<span style="color:#ffcc51">.</span></strong><button id="close" aria-label="Fechar">×</button></header><div id="info" role="status"></div><small id="detail"></small></section><div id="toast" hidden role="status"></div>`;
+ :host{all:initial} *{box-sizing:border-box} #pet{position:fixed;right:18px;bottom:20px;width:132px;height:132px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;outline:none;filter:drop-shadow(0 7px 9px #0006)} #pet:active{cursor:grabbing} #pet:focus-visible{outline:2px solid #ffcd47;border-radius:24px} canvas{width:100%;height:100%;display:block;pointer-events:none} #tag{position:absolute;bottom:0;left:50%;transform:translateX(clamp(calc(4px - var(--center,50vw)), -50%, calc(100vw - var(--center,50vw) - 100% - 4px)));width:max-content;max-width:calc(100vw - 8px);white-space:nowrap;background:#141414ed;border:1px solid #ffffff22;border-radius:999px;padding:5px 9px;color:#ffd477;font:600 10px/1.1 system-ui,sans-serif;pointer-events:none;box-shadow:0 4px 18px #0003} #dot{position:absolute;top:3%;right:7%;border:1px solid #8e2516;background:#b92c16;color:#ffd76b;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font:800 14px system-ui;pointer-events:none} [hidden]{display:none!important} #panel{position:fixed;width:270px;max-width:calc(100vw - 16px);background:#151515;color:#f3f1ec;border:1px solid #ffffff25;border-radius:18px;padding:14px;box-shadow:0 14px 55px #0007;pointer-events:auto;font:13px/1.45 system-ui,sans-serif;backdrop-filter:none} #panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px} #panel strong{font-size:17px;letter-spacing:-.5px} #panel small{display:block;color:#a5a5a5;margin:7px 0 0} button{font:600 12px system-ui;border:1px solid #ffffff20;border-radius:9px;background:#282828;color:#fff;padding:9px 10px;cursor:pointer} button:hover{background:#383838} #close{padding:4px 8px} #highlight{position:fixed;pointer-events:none;border:2px solid #ff493d;border-radius:10px;box-shadow:0 0 0 5px #ff493d35,0 0 23px #ff493d88} #minis{position:fixed;inset:0;pointer-events:none;overflow:visible} .mini{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;outline:none;filter:drop-shadow(0 3px 5px #0006);animation:mini-in .24s ease-out both} .mini:active{cursor:grabbing}.mini:focus-visible{outline:2px solid #ffcd47;border-radius:14px}.mini canvas{width:100%;height:100%} .mini-more{position:absolute;background:#17120a;color:#ffd477;border:1px solid #8c641e;border-radius:999px;padding:3px 7px;font:600 11px system-ui;white-space:nowrap;pointer-events:none} @keyframes mini-in{from{opacity:0;scale:.7}to{opacity:1;scale:1}} @media(prefers-reduced-motion:reduce){.mini{animation:none}} #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:80vw;background:#181818;color:#fff;border:1px solid #ffcf55;border-radius:10px;padding:10px 15px;font:13px system-ui;pointer-events:none} #companion{position:absolute;top:0;left:0;pointer-events:none;will-change:transform}
+ #pet.paired #companion{pointer-events:auto}
+ #pet.duo #tag,#peerLabel{
+   position:absolute;top:calc(100% - 3px);bottom:auto!important;left:50%;
+   transform:translateX(-50%);padding:2px 6px;border-radius:20px;
+   font:650 10px/13px system-ui,sans-serif;white-space:nowrap;
+   background:#121319f5;color:var(--ink);border:1px solid var(--line);
+   box-shadow:0 2px 6px #0004;pointer-events:none
+ }
+ [data-provider=codex]{--ink:#86edff;--line:#46cde277}
+ [data-provider=claude]{--ink:#ffc282;--line:#ff984e88}
+ #pet.duo #dot{right:0;top:0;width:16px;height:16px;font-size:11px}
+ </style>
+ <div id="highlight" hidden></div><div id="pet" role="button" tabindex="0" aria-label="Abrir Cezbyte"><canvas id="mainCanvas" width="192" height="192"></canvas><span id="tag" hidden></span><span id="dot" hidden>!</span><div id="companion" aria-hidden="true" hidden><canvas id="peerCanvas" width="192" height="192"></canvas><span id="peerLabel"></span></div></div><div id="minis" role="group" aria-label="Mini Cezbytes"></div><section id="panel" hidden><header><strong>Cezbyte<span style="color:#ffcc51">.</span></strong><button id="close" aria-label="Fechar">×</button></header><div id="info" role="status"></div><small id="detail"></small></section><div id="toast" hidden role="status"></div>`;
  const $=id=>shadow.getElementById(id),pet=$('pet'),panel=$('panel'),can=$('mainCanvas'),ctx=can.getContext('2d');
  let lookX=0,lookY=0,pointer=null,opening=false; const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const labels={idle:'Em repouso',working:'Programando',thinking:'Pensando',making:'Criando arquivos',processing:'No navegador',inspecting:'Investigando',notification:'Limite · confira a renovação',heart:'Carinho',surprise:'Surpreso',error:'Erro detectado',success:'Concluído',sleep:'Dormindo',waking:'Despertando'};
  let pos=null,viewport=null,drag=null,toastTimer;const toast=t=>{ $('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200);};
- function place(x,y){const s=cfg.size;pet.style.left=Math.max(0,Math.min(innerWidth-s,x))+'px';pet.style.top=Math.max(0,Math.min(innerHeight-s,y))+'px';pet.style.right='auto';pet.style.bottom='auto';}
- function resetPlace(){pet.style.left='auto';pet.style.top='auto';pet.style.right='18px';pet.style.bottom='20px';if(pos){
-   const scale=(n,size,old)=>old>0?n*Math.max(0,size-cfg.size)/old:n;
-   place(scale(pos.x,innerWidth,viewport?.w),scale(pos.y,innerHeight,viewport?.h));
- }}
- function apply(){host.hidden=!cfg.enabled||(!claude&&location.protocol!=='chrome-extension:'&&!cfg.otherSites&&!(location.origin==='https://chatgpt.com'&&/^\/(?:codex|local)(?:\/|$)/.test(location.pathname)));host.style.display=host.hidden?'none':'block';pet.style.setProperty('--pet-size',cfg.size+'px');pet.style.width=pet.style.height=cfg.size+'px';if(!orbit&&!drag)resetPlace();if(host.hidden)panel.hidden=true;}
+ const companion=$('companion'),peerCtx=$('peerCanvas').getContext('2d');
+ const names={claude:'Claude',codex:'Codex'};
+ let duo=null;
+ function focusProvider(){
+   if(!snap.duo||orbit||globalThis.cezAgentMode)return null;
+   if(claude)return 'claude';
+   if(location.origin==='https://chatgpt.com'&&/^\/(?:codex|local)(?:\/|$)/.test(location.pathname))return 'codex';
+   return 'pair';
+ }
+ function place(x,y){
+   const s=cfg.size;
+   const {left,top,right,bottom}=duo||{left:0,top:0,right:innerWidth-s,bottom:innerHeight-s};
+   pet.style.left=Math.max(left,Math.min(right,x))+'px';
+   pet.style.top=Math.max(top,Math.min(bottom,y))+'px';
+   pet.style.right=pet.style.bottom='auto';
+ }
+ function resetPlace(){
+   if(!duo&&!pos){
+     pet.style.left=pet.style.top='auto';
+     pet.style.right='18px';pet.style.bottom='20px';
+     return;
+   }
+   const left=duo?.left||0,top=duo?.top||0;
+   const right=duo?.right??(innerWidth-cfg.size),bottom=duo?.bottom??(innerHeight-cfg.size);
+   const scale=(n,lo,hi,old)=>old>0?lo+n*Math.max(0,hi-lo)/old:n;
+   place(pos?scale(pos.x,left,right,viewport?.w):right-12,
+         pos?scale(pos.y,top,bottom,viewport?.h):bottom-10);
+ }
+ function syncLayout(focus=focusProvider()){
+   const main=focus==='codex'?'codex':'claude';
+   const peer=main==='claude'?'codex':'claude';
+   const layout=focus?CezMiniLayout.duo(cfg.size,innerWidth,innerHeight,focus!=='pair'):null;
+   duo=layout?{...layout,focus,main,other:peer}:null;
+   pet.classList.toggle('duo',!!duo);
+   pet.classList.toggle('paired',!!duo&&!duo.circle);
+   companion.hidden=!duo;
+   $('minis').hidden=!!duo;
+   pet.style.setProperty('--pet-size',cfg.size+'px');
+   pet.style.width=pet.style.height=(duo?.d||cfg.size)+'px';
+   if(duo){
+     pet.dataset.provider=main;
+     companion.dataset.provider=peer;
+     companion.style.width=companion.style.height=duo.peer+'px';
+     $('peerLabel').textContent=names[peer];
+   }else{
+     delete pet.dataset.provider;
+   }
+   if(!orbit&&!drag)resetPlace();
+ }
+ function apply(){
+   host.hidden=!cfg.enabled||(!claude&&location.protocol!=='chrome-extension:'&&!cfg.otherSites&&
+     !(location.origin==='https://chatgpt.com'&&/^\/(?:codex|local)(?:\/|$)/.test(location.pathname)));
+   host.style.display=host.hidden?'none':'block';
+   syncLayout();
+   if(host.hidden)panel.hidden=true;
+ }
+ function paintPeer(wall,still){
+   const task=snap.duo[duo.other];
+   const point=CezMiniLayout.companion(duo,clock,still);
+   companion.style.transform='translate3d('+point.x+'px,'+point.y+'px,0)';
+   peerCtx.clearRect(0,0,192,192);
+   CezMotion.draw(peerCtx,{mode:task.state,t:Math.max(0,wall-task.since)/1000,clock:clock+.38,still});
+ }
  let miniNodes=[],miniMore=null,miniCount=-1,lastMiniPaint=0,miniPositions=Object.create(null);
  const miniKeys=CezMiniLayout.keys;
  function miniPlace(node,r){const v=CezMiniLayout.position(r,innerWidth,innerHeight,node.index,miniNodes.length,miniPositions[miniKeys[node.index]]);node.box.style.width=node.box.style.height=v.d+'px';node.box.style.left=v.x+'px';node.box.style.top=v.y+'px';return v;}
@@ -30,8 +99,25 @@
  box.addEventListener('pointerup',e=>end(e,true));box.addEventListener('pointercancel',e=>end(e,false));box.addEventListener('lostpointercapture',e=>end(e,false));box.addEventListener('click',stop);box.addEventListener('keydown',e=>{const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return;stop(e);const r=pet.getBoundingClientRect(),v=miniPlace(node,r),step=e.shiftKey?20:6;miniPositions[miniKeys[index]]=CezMiniLayout.offset(r,v.x+v.d/2+delta[0]*step,v.y+v.d/2+delta[1]*step);miniPlace(node,r);saveMini(node);});return node;}
  function syncMinis(){const n=Math.max(0,Math.floor(Number(snap.subagents)||0));if(n===miniCount)return;miniCount=n;const wanted=Math.min(n,6);while(miniNodes.length>wanted){const node=miniNodes.pop();if(node.gesture)miniPositions[miniKeys[node.index]]=node.gesture.previous;node.gesture=null;node.box.remove();}while(miniNodes.length<wanted)miniNodes.push(createMini(miniNodes.length));if(n>6){if(!miniMore){miniMore=document.createElement('span');miniMore.className='mini-more';$('minis').append(miniMore);}miniMore.textContent='+'+(n-6);}else if(miniMore){miniMore.remove();miniMore=null;}}
  function paintMinis(now,r,still){if(!miniNodes.length)return;const paint=now-lastMiniPaint>=32;if(paint)lastMiniPaint=now;for(const node of miniNodes){miniPlace(node,r);if(!paint)continue;const {ctx,index:i}=node;ctx.setTransform(128/192,0,0,128/192,0,0);ctx.clearRect(0,0,192,192);CezMotion.draw(ctx,{mode:'working',t:clock+i*.38,clock:clock+i*.38,still});}if(miniMore){miniMore.style.left=Math.max(3,Math.min(innerWidth-45,r.right-40))+'px';miniMore.style.top=Math.max(3,Math.min(innerHeight-22,r.top-24))+'px';}}
- function updateUI(){syncMinis();const a=snap.alert;const mode=modeNow();$('tag').hidden=mode==='idle'||mode==='sleep';$('tag').textContent=((snap.busy?.codex&&mode===snap.busy.state||a?.codex)?'Codex · ':'')+(labels[mode]||'Cezbyte');$('dot').hidden=true;$('info').textContent=labels[mode]||'Cezbyte';$('detail').textContent=a?(a.kind==='error'?'Há um erro na sessão monitorada. Clique para localizar a mensagem.':a.kind==='limit'?'O horário de renovação informado pelo Claude chegou. Confira seu limite.':a.codex?'O Codex encerrou uma atividade.':'O Claude concluiu uma atividade.'):snap.limits?.length?`Próxima renovação prevista: ${new Date(snap.limits[0].at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`:snap.monitored?`${snap.monitored} aba(s) monitorada(s).`:snap.browserActive?'Claude Code usando a ponte local.':'Abra uma sessão no Claude para começar.';if(snap.subagents>0)$('detail').textContent+=` · ${snap.subagents} tarefa(s) em segundo plano em execução.`;pet.setAttribute('aria-label',a?(a.kind==='error'?'Cezbyte — localizar erro e marcar como lido':a.kind==='limit'?'Cezbyte — reconhecer aviso de limite':'Cezbyte — reconhecer conclusão'):(CezMotion.clickAction(snap,!!orbit)==='ignore'?'Cezbyte — atividade em andamento':'Cezbyte — mostrar status'));}
- function modeNow(){if(globalThis.cezAgentMode)return globalThis.cezAgentMode;const now=Date.now();if(snap.alert||snap.state!=='idle'||orbit||snap.busy||snap.browserActive||snap.subagents>0)wakeUntil=0;return CezMotion.restMode(snap,{now,lastInput,wakeUntil,locating:!!orbit});}
+ function updateUI(){
+   const focus=focusProvider();
+   if((duo?.focus??null)!==focus)syncLayout(focus);
+   syncMinis();
+   const a=snap.alert,mode=modeNow();
+   const running=snap.busy&&mode===snap.busy.state;
+   const tag=$('tag');
+   tag.hidden=mode==='idle'||mode==='sleep';
+   const codex=running?snap.busy.codex:a?.codex;
+   tag.textContent=duo?names[duo.main]:(codex?'Codex · ':'')+(labels[mode]||'Cezbyte');
+   $('dot').hidden=!(a&&(duo||running));
+   $('info').textContent=labels[mode]||'Cezbyte';
+   $('detail').textContent=a?(a.kind==='error'?'Há um erro na sessão monitorada. Clique para localizar a mensagem.':a.kind==='limit'?'O horário de renovação informado pelo Claude chegou. Confira seu limite.':a.codex?'O Codex encerrou uma atividade.':'O Claude concluiu uma atividade.'):snap.limits?.length?`Próxima renovação prevista: ${new Date(snap.limits[0].at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`:snap.monitored?`${snap.monitored} aba(s) monitorada(s).`:snap.browserActive?'Claude Code usando a ponte local.':'Abra uma sessão no Claude ou Codex para começar.';
+   if(snap.subagents>0)$('detail').textContent+=` · ${snap.subagents} tarefa(s) em segundo plano em execução.`;
+   const description=duo?Object.keys(names).map(k=>names[k]+' · '+labels[snap.duo[k].state]).join(', '):'Cezbyte';
+   const action=a?(a.kind==='error'?'localizar erro e marcar como lido':a.kind==='limit'?'reconhecer aviso de limite':'reconhecer conclusão'):(CezMotion.clickAction(snap,!!orbit)==='ignore'?'atividade em andamento':'mostrar status');
+   pet.setAttribute('aria-label',description+' — '+action);
+ }
+ function modeNow(){if(globalThis.cezAgentMode)return globalThis.cezAgentMode;if(duo&&snap.duo)return snap.duo[duo.main].state;const now=Date.now();if(snap.alert||snap.state!=='idle'||orbit||snap.busy||snap.browserActive||snap.subagents>0)wakeUntil=0;return CezMotion.restMode(snap,{now,lastInput,wakeUntil,locating:!!orbit});}
  function openPanel(){updateUI();const r=pet.getBoundingClientRect();panel.hidden=false;const w=panel.offsetWidth,h=panel.offsetHeight;panel.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';panel.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h-8))+'px';}
  function stopOrbit(){orbit=null;$('highlight').hidden=true;resetPlace();} async function openAlert(){const a=snap.alert;if(!a||opening||CezMotion.clickAction(snap)!=='ack')return;opening=true;panel.hidden=true;try{const r=await call({type:'CEZ_OPEN',id:a.id});if(r?.snapshot){snap=r.snapshot;updateUI();}if(r?.message)toast(r.message);else if(!r)toast('Não foi possível reconhecer o alerta. Tente novamente.');}finally{opening=false;}}
  function activatePet(){switch(CezMotion.clickAction(snap,!!orbit)){case 'ack':if(orbit)stopOrbit();openAlert();break;case 'stop-location':stopOrbit();break;case 'panel':panel.hidden?openPanel():panel.hidden=true;break;case 'ignore':break;}}
@@ -143,8 +229,9 @@
    drag=null;
    if(gesture.moved){
      const r=pet.getBoundingClientRect();
-     pos={x:r.left,y:r.top};
-     viewport={w:innerWidth-cfg.size,h:innerHeight-cfg.size};
+     pos={x:r.left-(duo?.left||0),y:r.top-(duo?.top||0)};
+     viewport=duo?{w:duo.right-duo.left,h:duo.bottom-duo.top}:
+       {w:innerWidth-cfg.size,h:innerHeight-cfg.size};
      chrome.storage.local.set({position:pos,positionViewport:viewport});
      panel.hidden=true;
      if(canPlay())react('landing');
@@ -167,7 +254,7 @@
    }
  });
  $('close').onclick=()=>panel.hidden=true;
- window.addEventListener('resize',()=>{if(!orbit)resetPlace();panel.hidden=true});
+ window.addEventListener('resize',()=>{syncLayout();panel.hidden=true});
  function activity(){
    if(document.hidden||host.hidden)return;
    const now=Date.now(),sleeping=modeNow()==='sleep';
@@ -188,6 +275,7 @@
  }
  window.addEventListener('blur',unfocus);
  function elapsed(mode,wall,now){
+   if(duo)return Math.max(0,wall-snap.duo[duo.main].since)/1000;
    if(mode===reaction?.name)return (wall-reaction.start)/1000;
    if(mode==='waking')return (wall-wakeUntil+CezMotion.WAKE_MS)/1000;
    const since=mode===snap.busy?.state?snap.busy.since:
@@ -204,11 +292,13 @@
    if(tag.style.bottom!==bottom)tag.style.bottom=bottom;
    if(tag.style.getPropertyValue('--center')!==center)tag.style.setProperty('--center',center);
  }
- function draw(now){if(!host.hidden&&host.style.visibility==='visible'&&!document.hidden&&now-lastPaint>=15){const dt=Math.min(.08,(now-lastPaint)/1000);lastPaint=now;const wall=Date.now();clock=wall/1000;const base=modeNow();
+ function draw(now){if(!host.hidden&&host.style.visibility==='visible'&&!document.hidden&&now-lastPaint>=15){const dt=Math.min(.08,(now-lastPaint)/1000);lastPaint=now;const wall=Date.now();clock=wall/1000;
+ if((duo?.focus??null)!==focusProvider())updateUI();
+ const base=modeNow();
  const mode=visualMode(now,base);
  const speed=drag?.moved?drag.velocity*Math.exp(-Math.max(0,now-drag.lastMove)/110):0;
  lean+=(speed-lean)*(1-Math.exp(-dt*18));
- if(mode!==lastState){lastState=mode;modeStart=now;updateUI();}const still=cfg.reduceMotion||reduced.matches;const r=pet.getBoundingClientRect();placeTag(r);const gaze=CezMotion.gaze(pointer,r,mode==='idle'&&!drag&&!orbit&&!still);const k=1-Math.exp(-dt*10);lookX+=(gaze.x-lookX)*k;lookY+=(gaze.y-lookY)*k;if(still){lookX=0;lookY=0;}const px=Math.min(512,Math.max(192,Math.round(cfg.size*devicePixelRatio*1.5)));if(can.width!==px){can.width=can.height=px;}ctx.setTransform(px/192,0,0,px/192,0,0);ctx.clearRect(0,0,192,192);CezMotion.draw(ctx,{mode,t:elapsed(mode,wall,now),clock,lookX,lookY,still,direction:lean});paintMinis(now,r,still);
+ if(mode!==lastState){lastState=mode;modeStart=now;updateUI();}const still=cfg.reduceMotion||reduced.matches;const r=pet.getBoundingClientRect();if(!duo)placeTag(r);const gaze=CezMotion.gaze(pointer,r,mode==='idle'&&!drag&&!orbit&&!still);const k=1-Math.exp(-dt*10);lookX+=(gaze.x-lookX)*k;lookY+=(gaze.y-lookY)*k;if(still){lookX=0;lookY=0;}const px=Math.min(512,Math.max(192,Math.round(r.width*devicePixelRatio*1.5)));if(can.width!==px){can.width=can.height=px;}ctx.setTransform(px/192,0,0,px/192,0,0);ctx.clearRect(0,0,192,192);CezMotion.draw(ctx,{mode,t:elapsed(mode,wall,now),clock,lookX,lookY,still,direction:lean});if(duo)paintPeer(wall,still);else paintMinis(now,r,still);
  if(orbit){if(orbit.start===null)orbit.start=now;const elapsed=now-orbit.start;if(elapsed>6500||!orbit.el.isConnected){stopOrbit();}else{const r=orbit.el.getBoundingClientRect(),h=$('highlight');h.style.left=r.left+'px';h.style.top=r.top+'px';h.style.width=r.width+'px';h.style.height=r.height+'px';const a=elapsed/1000*1.7,s=cfg.size;if(!still){const u=Math.min(1,elapsed/850),ease=u*u*u*(10+u*(-15+6*u));const x=r.left+r.width/2+Math.cos(a)*(r.width/2+s*.28)-s/2,y=r.top+r.height/2+Math.sin(a)*(r.height/2+s*.2)-s/2;place(orbit.from.left+(x-orbit.from.left)*ease,orbit.from.top+(y-orbit.from.top)*ease);}}}}requestAnimationFrame(draw);}
  requestAnimationFrame(draw);
  function focusTarget(msg){if(msg.kind!=='error'){toast('Atividade concluída.');return {located:false};}const entry=targets.get(msg.target);let el=entry?.el;if(!el?.isConnected&&entry){el=CezDetect.classify(document,location.pathname.startsWith('/code')).errors.find(x=>x.key===entry.key)?.el;}if(!el){toast('Não encontrei mais o aviso nesta página.');return {located:false};}el.scrollIntoView({behavior:cfg.reduceMotion?'instant':'smooth',block:'center'});setTimeout(()=>{if(!el.isConnected)return;orbit={el,start:null,from:pet.getBoundingClientRect()};$('highlight').hidden=false;panel.hidden=true;toast('Erro localizado pelo Cezbyte.');},450);return {located:true};}
@@ -238,6 +328,6 @@
  const r=CezDetect.classify(document,location.pathname.startsWith('/code'));const connection=CezDetect.connection(document,location.pathname);const subagents=connection==='login'?null:CezSubagents.scan(document);if(connection==='login'){r.active=false;busySince=quietSince=0;r.errors=[];}if(connection!=='login'&&now-limitScanAt>=4000){limitScanAt=now;const limits=CezLimits.scan(document,now);const signature=limits.map(x=>x.kind+'|'+x.key).join(';');if(limits.length&&signature!==lastLimitSignature){const res=await call({type:'CEZ_LIMIT_REPORT',limits});if(res?.snapshot){snap=res.snapshot;updateUI();lastLimitSignature=signature;}}else if(!limits.length)lastLimitSignature='';}const events=[];const currentErrors=new Set(r.errors.map(e=>e.key));if(r.active&&!busySince){failedRun=false;cancelled=false;}for(const e of r.errors){baseline.set(e.el,e.key);if(!initial&&!seenErrors.has(e.key)){failedRun=true;const id=uid();targets.set(id,e);if(targets.size>100)targets.delete(targets.keys().next().value);events.push({kind:'error',target:id});}seenErrors.add(e.key);}seenErrors=currentErrors;
  if(r.active){if(!busySince)busySince=now;quietSince=0;}else if(busySince){if(!quietSince)quietSince=now;if(now-quietSince>=4000){if(quietSince-busySince>=900&&!failedRun&&!cancelled)events.push({kind:'success',target:uid()});busySince=0;quietSince=0;}}
  const active=!!busySince,mode=active?(r.active?r.state:sentMode==='idle'?'thinking':sentMode):'idle';const wasInitial=initial;initial=false;if(wasInitial||events.length||active!==sentActive||mode!==sentMode||connection!==lastConnection||subagents!==sentSubagents||now-lastReport>30000){sentActive=active;sentMode=mode;lastReport=now;lastConnection=connection;sentSubagents=subagents;const res=await call({type:'CEZ_REPORT',active,state:mode,connection,subagents,events});if(res?.snapshot){snap=res.snapshot;updateUI();}}}
- setInterval(()=>{if(!document.hidden)call({type:'CEZ_GET'}).then(r=>{if(r?.snapshot){snap=r.snapshot;syncPet(r.pet);updateUI();}})},10000);if(location.origin==='https://chatgpt.com')setInterval(()=>{if(route!==location.href){route=location.href;apply()}},1000);
+ setInterval(()=>{if(!document.hidden)call({type:'CEZ_GET'}).then(r=>{if(r?.snapshot){snap=r.snapshot;syncPet(r.pet);updateUI();}})},10000);if(location.origin==='https://chatgpt.com')setInterval(()=>{if(route!==location.href){route=location.href;apply();updateUI()}},1000);
  if(claude){document.addEventListener('click',e=>{const b=e.target.closest?.('button,[role=button]');if(b&&busySince&&/^(stop|interrupt|cancel|parar|interromper|cancelar)(?:\b|$)/i.test(b.getAttribute('aria-label')||b.getAttribute('title')||b.textContent||''))cancelled=true;},true);const schedule=()=>{if(!queued){queued=true;setTimeout(scan,350)}};new MutationObserver(m=>{if(m.some(x=>x.target!==host&&!host.contains(x.target)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','aria-live','aria-busy','data-status','data-state','data-is-streaming','data-streaming','data-testid','data-tool-status','disabled','hidden','class']});setInterval(schedule,1800);document.addEventListener('visibilitychange',schedule);schedule();}
 })();

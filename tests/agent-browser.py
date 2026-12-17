@@ -25,7 +25,7 @@ async def main(w, profile):
         sw = b.service_workers[0] if b.service_workers else await b.wait_for_event('serviceworker')
         base = sw.url.removesuffix('background.js')
         print('MV3', sw.url, await sw.evaluate('chrome.runtime.getManifest().version'))
-        assert await sw.evaluate('chrome.runtime.getManifest().version') == '6.4.0'
+        assert await sw.evaluate('chrome.runtime.getManifest().version') == '6.5.0'
 
         async def serve(route):
             await route.fulfill(content_type='text/html', body=html)
@@ -78,7 +78,8 @@ async def main(w, profile):
     await start('digite café em Buscar; enter em Buscar; clique em Aplicar; clique duas vezes em 150,330; role 500; capture')
     await expect(a.locator('#request')).to_contain_text('Enter')
     await expect(p.locator('input')).to_have_value('café')
-    assert (await pet.bounding_box())['width'] == 64
+    # Wait for the CSS transition before measuring the final size and position.
+    await expect(pet).to_have_css('width', '64px')
     assert (await pet.bounding_box())['x'] < box['x'] - 100
     await expect(p.locator('#pilot-pointer')).to_be_visible()
     await allow('Enter')

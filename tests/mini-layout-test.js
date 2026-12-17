@@ -8,3 +8,23 @@ assert.equal(L.position(a,1000,800,0,6,v).x,p.x);assert.equal(L.position(a,1000,
 for(const rect of [r(0,0),r(868,668),a])for(let i=0;i<6;i++)for(const v of [null,{x:2,y:0},{x:0,y:-2},{x:-2,y:0},{x:0,y:2}]){const k=L.position(rect,1000,800,i,6,v);assert.ok(k.x>=3&&k.y>=3&&k.x+k.d<=997&&k.y+k.d<=797);}
 assert.ok(Math.abs(Math.hypot(...Object.values(L.offset(a,10000,10000)))-2)<1e-9);assert.equal(L.valid({x:Infinity,y:0}),false);assert.equal(L.keys.length,6);
 console.log('PASS: relative position, independent slot, size scaling, count changes, viewport bounds and drag radius');
+for(const [w,h] of [[320,480],[1366,768],[390,240],[240,320],[1920,1080]]){
+ for(const size of [48,80,132,220]){
+  for(const focus of [true,false]){
+   const layout=L.duo(size,w,h,focus);
+   const {d,peer,left,top,right,bottom}=layout;
+   assert.ok(left<=right&&top<=bottom,JSON.stringify({w,h,size,layout}));
+   assert.ok(focus ? d>peer : d===peer);
+   for(let i=0;i<100;i++){
+    const pt=L.companion(layout,i/10,false);
+    const mid=pt.x+peer/2;
+    const half=Math.max(28,peer/2);
+    assert.ok(left+mid-half>=0&&right+mid+half<=w);
+    assert.ok(top+pt.y>=0&&bottom+pt.y+peer+16<=h);
+    assert.ok(Math.hypot(mid-d/2,pt.y+peer/2-d/2)>=(peer+d)/2);
+   }
+   assert.deepEqual(L.companion(layout,0,true),L.companion(layout,5,true));
+  }
+ }
+}
+console.log('PASS: orbit and caption bounds, small pair, sizes and reduced motion');

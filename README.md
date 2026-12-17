@@ -1,6 +1,18 @@
 # Cezbyte — Autonomous Browser Agent
 
-Versão 6.4.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+Versão 6.5.0 para Chrome e Edge de computador, baseada no Cezbyte 5.6.0. A janela de comandos abre com **Ctrl+Shift+Y**. O botão da extensão continua abrindo o painel de atividade.  Confira a versão instalada na página de extensões.
+
+## Dupla Claude e Codex
+
+Deixe uma tarefa aberta em cada serviço. Quando o Cezbyte detectar atividade nos dois, o painel mostrará **Claude e Codex ativos** e o mascote se dividirá automaticamente. Cada um tem uma etiqueta e acompanha a própria tarefa, inclusive nas pausas para pensar.
+
+- No Codex (`chatgpt.com/local/…` ou `chatgpt.com/codex/…`), o Codex fica grande e o Claude gira em volta dele.
+- No Claude, o Claude fica grande e o Codex gira em volta dele.
+- Nas demais páginas permitidas, incluindo a nova guia do Cezbyte e as conversas comuns do ChatGPT, os dois ficam pequenos, lado a lado.
+
+Arraste o maior para mover a dupla. Quando estão lado a lado, você pode arrastar qualquer um. Com movimento reduzido, o menor fica parado ao lado do maior. Se a janela for pequena demais para a órbita, os dois ficam lado a lado.
+
+Durante a dupla, a contagem de tarefas secundárias continua no painel e os miniagentes ficam ocultos. O controle do navegador pelo agente e a localização de erros pausam a dupla nessa aba. Quando só um serviço continua ativo, o mascote volta ao tamanho escolhido no painel.
 
 ## Tamanho do mascote
 
@@ -33,7 +45,7 @@ O monitor interpreta controles de parada e indicadores de estado em português e
 
 ## Instalação
 
-1. Extraia **Cezbyte-6.4.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
+1. Extraia **Cezbyte-6.5.0.zip** para uma pasta permanente. O pacote de uso contém a extensão e a documentação. Nenhum servidor, executável, Node.js ou Python é necessário.
 2. No Chrome abra `chrome://extensions`. No Edge abra `edge://extensions`. Ative **Modo do desenvolvedor**.
 3. Se você já usa o 5.6, evite executar duas cópias. Para atualizar uma extensão descompactada, guarde uma cópia da pasta antiga, mantenha o mesmo caminho de instalação e recarregue a extensão após atualizar os arquivos. Uma instalação em outro caminho pode receber outro ID e armazenamento separado.
 4. Para uma nova instalação, escolha **Carregar sem compactação** e selecione a pasta que contém `manifest.json`. Confira as permissões. Use uma versão atual do navegador e permita acesso ao site que deseja controlar. Recarregue abas já abertas.

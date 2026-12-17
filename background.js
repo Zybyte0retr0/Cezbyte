@@ -4,7 +4,46 @@ const state=()=>chrome.storage.session.get(STORE).then(x=>x[STORE]||{tabs:{},ale
 const settings=()=>chrome.storage.local.get(defaults);
 const isClaude=url=>{try{const u=new URL(url),h=u.hostname;return u.protocol==='https:'&&(h==='claude.ai'||h.endsWith('.claude.ai'))}catch{return false}};
 const isCodex=url=>{try{const u=new URL(url);return u.origin==='https://chatgpt.com'&&/^\/(?:codex|local)(?:\/|$)/.test(u.pathname)}catch{return false}};
-function snapshot(s){const now=Date.now(), tabs=Object.values(s.tabs).filter(t=>now-t.at<(t.source==='browser'?15000:180000));const alert=s.alerts.find(a=>!a.read&&a.kind==='error')||s.alerts.find(a=>!a.read&&a.kind==='limit')||s.alerts.find(a=>!a.read);const busy=tabs.filter(t=>t.active).sort((a,b)=>Number(a.source==='browser')-Number(b.source==='browser')||b.at-a.at)[0];const recent=s.alerts.find(a=>a.kind==='success'&&!a.read);const bridgeActive=!!(s.bridge&&s.bridge.until>now);const taskCounts=new Map();for(const t of tabs){if(isClaude(t.url)&&Number.isInteger(t.subagents)){const key=t.url.split('#')[0];taskCounts.set(key,Math.max(taskCounts.get(key)||0,t.subagents));}}const subagents=[...taskCounts.values()].reduce((a,b)=>a+b,0);return {subagents,subagentsKnown:taskCounts.size>0,state:alert?.kind==='error'?'error':alert?.kind==='limit'?'notification':busy?.codex?busy.state:recent?'success':busy?.state||(bridgeActive?'processing':'idle'),alert:alert||null,limits:s.limits||[],alerts:s.alerts.slice(0,20),codexCount:tabs.filter(t=>t.codex).length,sessions:tabs.filter(t=>!t.codex).map(t=>({tabId:t.tabId,connection:t.connection||'unknown',active:t.active,state:t.state,subagents:t.subagents??null,code:new URL(t.url).pathname.startsWith('/code')})),monitored:tabs.length,browserActive:bridgeActive||tabs.some(t=>t.source==='browser'&&t.active),busy:busy||null};}
+// Keep a separate clock for each service. Multiple conversations from
+// one provider still produce a single mascot, even on the new-tab page.
+function snapshot(s){
+  const now=Date.now();
+  const tabs=Object.values(s.tabs).filter(t=>now-t.at<(t.source==='browser'?15000:180000));
+  const active=tabs.filter(t=>t.active).sort((a,b)=>
+    Number(a.source==='browser')-Number(b.source==='browser')||b.at-a.at);
+  const busy=active[0];
+  function activity(matches){
+    const tasks=active.filter(t=>t.source!=='browser'&&matches(t.url));
+    const task=tasks.find(t=>t.state==='working')||tasks[0];
+    return task?{state:task.state,since:task.since||task.at}:null;
+  }
+  const claude=activity(isClaude),codex=activity(isCodex);
+  const duo=claude&&codex?{claude,codex}:null;
+  const alert=s.alerts.find(a=>!a.read&&a.kind==='error')||
+    s.alerts.find(a=>!a.read&&a.kind==='limit')||s.alerts.find(a=>!a.read);
+  const bridgeActive=!!(s.bridge&&s.bridge.until>now);
+  const taskCounts=new Map();
+  for(const t of tabs){
+    if(isClaude(t.url)&&Number.isInteger(t.subagents)){
+      const key=t.url.split('#')[0];
+      taskCounts.set(key,Math.max(taskCounts.get(key)||0,t.subagents));
+    }
+  }
+  const subagents=[...taskCounts.values()].reduce((a,b)=>a+b,0);
+  // An unread completion stays clickable without masking the other running task.
+  const state=alert?.kind==='error'?'error':alert?.kind==='limit'?'notification':
+    busy?.state||(alert?.kind==='success'?'success':bridgeActive?'processing':'idle');
+  return {
+    duo,subagents,subagentsKnown:taskCounts.size>0,state,alert:alert||null,
+    limits:s.limits||[],alerts:s.alerts.slice(0,20),codexCount:tabs.filter(t=>t.codex).length,
+    sessions:tabs.filter(t=>!t.codex).map(t=>({
+      tabId:t.tabId,connection:t.connection||'unknown',active:t.active,state:t.state,
+      subagents:t.subagents??null,code:new URL(t.url).pathname.startsWith('/code')
+    })),
+    monitored:tabs.length,browserActive:bridgeActive||tabs.some(t=>t.source==='browser'&&t.active),
+    busy:busy||null
+  };
+}
 async function publish(s){
  const snap=snapshot(s);
  if(snap.state!=='idle'&&s.pet){s.pet.pose='cancel';s.pet.start=Date.now();s.pet.wake=0}

@@ -1,3 +1,11 @@
+# Atualização 6.5.0
+
+- `node tests/test.js` verifica a formação da dupla por serviço, os estados independentes, a expiração de registros e o retorno a uma tarefa com alerta de conclusão pendente.
+- `node tests/mini-layout-test.js` verifica a trajetória, os limites da janela, as etiquetas e o movimento reduzido.
+- `python -B tests/duo-browser.py` verifica no Chromium as abas do Claude, do Codex local e web e de outro site, a troca de rota do ChatGPT, a nova guia, o painel, o arraste da dupla, o tamanho, o fim da tarefa, a volta dos miniagentes e a pausa durante o controle do navegador.
+
+O teste de navegador simula as mensagens da extensão e as tarefas. Para conferir em um perfil real, recarregue a extensão e as abas, mantenha uma tarefa em execução em cada serviço e alterne entre o Claude, o Codex e uma nova guia. Encerre uma das tarefas e confira se o outro mascote volta ao tamanho configurado.
+
 # Atualização 6.4.0
 
 O teste `python -B tests/size-browser.py` passou no Chromium com as APIs de extensão simuladas. Verificou os limites, o ajuste ao vivo, a etiqueta em 48 px, a persistência na reabertura do painel e da nova guia e a restauração de 132 px. Também passaram os testes de gestos, nova guia, miniagentes e controle do navegador. A instalação nativa continua pendente.

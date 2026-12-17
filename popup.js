@@ -7,7 +7,9 @@ const labels = {
 
 function show(snapshot, enabled) {
   const { state, monitored = 0, codexCount = 0, subagentsKnown, subagents } = snapshot;
-  $('status').textContent = enabled ? labels[state] || labels.idle : 'Desativado';
+  const both = snapshot.duo && state !== 'error' && state !== 'notification';
+  const status = both ? 'Claude e Codex ativos' : labels[state];
+  $('status').textContent = enabled ? status || labels.idle : 'Desativado';
   $('count').textContent = monitored
     ? `${monitored - codexCount} Claude · ${codexCount} Codex`
     : 'Nenhuma aba monitorada';
